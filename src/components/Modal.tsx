@@ -45,7 +45,7 @@ export function Modal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={title || 'Fenêtre'}
+      aria-label={title || 'Finesta'}
       className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#262821]/50 p-4 backdrop-blur-[2px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -57,7 +57,7 @@ export function Modal({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Fermer"
+          aria-label="Chiude"
           className="absolute right-4 top-4 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-sage-soft text-sage-dark transition-colors hover:bg-sage/20"
         >
           <X className="h-4 w-4" />
@@ -99,8 +99,8 @@ export function ConfirmModal({
   open,
   title,
   message,
-  confirmLabel = 'Confirmer',
-  cancelLabel = 'Annuler',
+  confirmLabel = 'Va buò',
+  cancelLabel = 'Lassa perdere',
   destructive = false,
   onConfirm,
   onCancel,
@@ -151,7 +151,7 @@ export function TextPromptModal({
   label,
   initialValue = '',
   placeholder = '',
-  submitLabel = 'Valider',
+  submitLabel = 'Va buò',
   onSubmit,
   onCancel,
 }: TextPromptModalProps) {
@@ -192,7 +192,7 @@ export function TextPromptModal({
             onClick={onCancel}
             className="cursor-pointer whitespace-nowrap rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-linen"
           >
-            Annuler
+            Lassa perdere
           </button>
           <button
             type="submit"

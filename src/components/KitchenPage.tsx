@@ -19,7 +19,7 @@ export function KitchenPage({
 }: KitchenPageProps) {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [name, setName] = useState('');
-  const [category, setCategory] = useState<string>('Entrée');
+  const [category, setCategory] = useState<string>('Antipasto');
   const [servings, setServings] = useState('4');
   const [ingredients, setIngredients] = useState('');
   const [steps, setSteps] = useState('');
@@ -46,7 +46,7 @@ export function KitchenPage({
   const resetForm = () => {
     setEditingId(null);
     setName('');
-    setCategory('Entrée');
+    setCategory('Antipasto');
     setServings('4');
     setIngredients('');
     setSteps('');
@@ -60,7 +60,7 @@ export function KitchenPage({
     setViewingRecipe(null);
     setEditingId(r.id);
     setName(r.name);
-    setCategory(r.category || 'Plat');
+    setCategory(r.category || 'Primmo / Seconno');
     setServings(String(r.servings || 4));
     setIngredients(r.ingredients || '');
     setSteps(r.steps || '');
@@ -75,7 +75,7 @@ export function KitchenPage({
     e.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) {
-      onToast('Ajoute un nom à ta recette.');
+      onToast('Mett’ nu nomme a sta ricetta, ja’!');
       return;
     }
 
@@ -85,7 +85,7 @@ export function KitchenPage({
       try {
         photo = await compressImage(file, 1000, 0.82);
       } catch {
-        onToast('Impossible de lire la photo.');
+        onToast('Nun aggio potuto leggere ’a fota!');
         return;
       }
     }
@@ -103,7 +103,7 @@ export function KitchenPage({
 
     const ok = await onSaveRecipe(entry, editingId !== null);
     if (ok) {
-      onToast(editingId !== null ? 'Recette mise à jour.' : 'Recette enregistrée.');
+      onToast(editingId !== null ? 'Ricetta aggiustata, che bontà!' : 'Ricetta stipata, uè che profumo!');
       resetForm();
     }
   };
@@ -114,13 +114,13 @@ export function KitchenPage({
     const from = parseFrNum(cFrom);
     const to = parseFrNum(cTo);
     if (!Number.isFinite(q) || !(from > 0) || !(to > 0)) {
-      onToast('Indique des valeurs numériques valides.');
+      onToast('Mett’ nummere buone, nun fà ’o scemo!');
       return;
     }
     const val = (q * to) / from;
-    const formatted = Number(val.toFixed(2)).toLocaleString('fr-FR');
+    const formatted = Number(val.toFixed(2)).toLocaleString('it-IT');
     setConvertMessage(
-      `Nouvelle quantité : ${formatted} ${cUnit} (pour ${to.toLocaleString('fr-FR')} personne${to > 1 ? 's' : ''}).`
+      `Ce vò: ${formatted} ${cUnit} (pe’ ${to.toLocaleString('it-IT')} person${to === 1 ? 'a' : 'e'}).`
     );
   };
 
@@ -134,33 +134,33 @@ export function KitchenPage({
   return (
     <div className="space-y-8">
       <div>
-        <p className="text-xs font-semibold tracking-wide text-sage">Le carnet gourmand</p>
-        <h2 className="font-display mt-1 text-4xl font-medium italic text-ink">Ma cuisine</h2>
+        <p className="text-xs font-semibold tracking-wide text-sage">’O libbro d’ ’e bontà</p>
+        <h2 className="font-display mt-1 text-4xl font-medium italic text-ink">’A cucina mia</h2>
         <p className="mt-1 text-sm text-muted">
-          Tes recettes de famille, tes essais et tes petits secrets.
+          ’E ricette d’ ’a nonna, ’o ragù ca pippèa e tutti ’e segreti tuoje.
         </p>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
-        {/* Formulaire recette */}
+        {/* Modulo ricetta */}
         <form
           onSubmit={handleSubmit}
           className="space-y-4 rounded-xl border border-line bg-paper p-5 md:p-6"
         >
           <h3 className="font-display text-2xl font-medium italic text-ink">
-            {editingId !== null ? 'Modifier la recette' : 'Ajouter une recette'}
+            {editingId !== null ? 'Aggiusta ’a ricetta' : 'Scrive na ricetta'}
           </h3>
 
           <div>
             <label htmlFor="rName" className="mb-1.5 block text-xs font-semibold text-muted">
-              Nom de la recette
+              Comme se chiamma?
             </label>
             <input
               id="rName"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Ex. Tarte aux pommes de mamie"
+              placeholder="Es. Pasta e patate d’ ’a nonna"
               className="w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-sage"
             />
           </div>
@@ -168,7 +168,7 @@ export function KitchenPage({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor="rCategory" className="mb-1.5 block text-xs font-semibold text-muted">
-                Catégorie
+                Che piatto è?
               </label>
               <select
                 id="rCategory"
@@ -183,7 +183,7 @@ export function KitchenPage({
             </div>
             <div>
               <label htmlFor="rServings" className="mb-1.5 block text-xs font-semibold text-muted">
-                Nombre de personnes
+                Pe’ quanta gente?
               </label>
               <input
                 id="rServings"
@@ -198,49 +198,49 @@ export function KitchenPage({
 
           <div>
             <label htmlFor="rIngredients" className="mb-1.5 block text-xs font-semibold text-muted">
-              Ingrédients et quantités
+              Che ce vò (ingredienti)
             </label>
             <textarea
               id="rIngredients"
               rows={4}
               value={ingredients}
               onChange={(e) => setIngredients(e.target.value)}
-              placeholder={'200 g de farine\n3 œufs\n25 cl de lait'}
+              placeholder={'400 g ’e pasta\n300 g ’e patane\nna scorza ’e parmigiano'}
               className="w-full resize-y rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-sage"
             />
           </div>
 
           <div>
             <label htmlFor="rSteps" className="mb-1.5 block text-xs font-semibold text-muted">
-              Préparation
+              Comme se fà
             </label>
             <textarea
               id="rSteps"
               rows={4}
               value={steps}
               onChange={(e) => setSteps(e.target.value)}
-              placeholder="Décrire les étapes..."
+              placeholder="Conta tutto passo pe’ passo, cu calma..."
               className="w-full resize-y rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-sage"
             />
           </div>
 
           <div>
             <label htmlFor="rTip" className="mb-1.5 block text-xs font-semibold text-muted">
-              Astuce personnelle
+              ’O segreto tuo
             </label>
             <input
               id="rTip"
               type="text"
               value={tip}
               onChange={(e) => setTip(e.target.value)}
-              placeholder="Mon petit secret..."
+              placeholder="Nu pizzico ’e passione e vasenicola..."
               className="w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-sage"
             />
           </div>
 
           <div>
             <label htmlFor="rPhoto" className="mb-1.5 block text-xs font-semibold text-muted">
-              Photo (facultatif)
+              Fota (si tiene ’a voglia)
             </label>
             <input
               ref={photoInputRef}
@@ -256,7 +256,7 @@ export function KitchenPage({
                   checked={removePhoto}
                   onChange={(e) => setRemovePhoto(e.target.checked)}
                 />
-                Retirer la photo actuelle
+                Leva ’a fota ca sta mò
               </label>
             )}
           </div>
@@ -266,7 +266,7 @@ export function KitchenPage({
               type="submit"
               className="cursor-pointer whitespace-nowrap rounded-lg bg-sage px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sage-dark"
             >
-              {editingId !== null ? 'Mettre à jour' : 'Enregistrer la recette'}
+              {editingId !== null ? 'Aggiorna' : 'Salva ’a ricetta'}
             </button>
             {editingId !== null && (
               <button
@@ -274,20 +274,20 @@ export function KitchenPage({
                 onClick={resetForm}
                 className="cursor-pointer whitespace-nowrap rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-linen"
               >
-                Annuler
+                Lassa perdere
               </button>
             )}
           </div>
         </form>
 
-        {/* Convertisseur */}
+        {/* Convertitore */}
         <div className="h-fit space-y-4 rounded-xl border border-line bg-paper p-5 md:p-6">
           <div>
             <h3 className="font-display text-2xl font-medium italic text-ink">
-              Convertisseur de quantités
+              Fà ’e cunte pe’ tutti
             </h3>
             <p className="mt-1 text-sm text-muted">
-              Adapte les proportions selon le nombre de convives (virgule ou point acceptés).
+              Aggiusta ’e dosi si arrivano parenti ’a domenica (virgola o punto vanno buono).
             </p>
           </div>
 
@@ -295,7 +295,7 @@ export function KitchenPage({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label htmlFor="cQty" className="mb-1.5 block text-xs font-semibold text-muted">
-                  Quantité initiale
+                  Quanta robba
                 </label>
                 <input
                   id="cQty"
@@ -308,7 +308,7 @@ export function KitchenPage({
               </div>
               <div>
                 <label htmlFor="cUnit" className="mb-1.5 block text-xs font-semibold text-muted">
-                  Unité
+                  Unità
                 </label>
                 <select
                   id="cUnit"
@@ -316,7 +316,7 @@ export function KitchenPage({
                   onChange={(e) => setCUnit(e.target.value)}
                   className="w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-sage"
                 >
-                  {['g', 'kg', 'ml', 'cl', 'l', 'c. à soupe', 'c. à café', 'pièce(s)'].map((u) => (
+                  {['g', 'kg', 'ml', 'cl', 'l', 'cucchiaio', 'cucchiaino', 'piezzo/e'].map((u) => (
                     <option key={u} value={u}>{u}</option>
                   ))}
                 </select>
@@ -326,7 +326,7 @@ export function KitchenPage({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label htmlFor="cFrom" className="mb-1.5 block text-xs font-semibold text-muted">
-                  Pour combien ?
+                  Pe’ quanta persone?
                 </label>
                 <input
                   id="cFrom"
@@ -339,7 +339,7 @@ export function KitchenPage({
               </div>
               <div>
                 <label htmlFor="cTo" className="mb-1.5 block text-xs font-semibold text-muted">
-                  Nouveau nombre
+                  Quanta site mò?
                 </label>
                 <input
                   id="cTo"
@@ -356,7 +356,7 @@ export function KitchenPage({
               type="submit"
               className="cursor-pointer whitespace-nowrap rounded-lg bg-sage-soft px-4 py-2 text-sm font-semibold text-sage-dark transition-colors hover:bg-sage/20"
             >
-              Calculer
+              Fà ’o cunto
             </button>
           </form>
 
@@ -367,28 +367,28 @@ export function KitchenPage({
           )}
 
           <p className="rounded-lg bg-sand px-4 py-3 text-xs leading-relaxed text-sand-ink">
-            Le convertisseur ajuste les proportions. La conversion poids / volume dépend de l’ingrédient (farine, sucre, huile…) : elle n’est pas automatiquement interchangeable.
+            ’O cunto aggiusta ’e proporzioni. Peso e volume però dipennono da chillo ca miette (farina, zucchero, uoglio…): fallo sempe pure a uocchio, comme se fà a Napule!
           </p>
         </div>
       </div>
 
-      {/* Liste des recettes */}
+      {/* Elenco ricette */}
       <section className="space-y-4">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
             <h2 className="font-display text-3xl font-medium italic text-ink">
-              Mon carnet de recettes
+              ’E ricette d’ ’a casa
             </h2>
-            <p className="text-sm text-muted">Retrouve, consulte et modifie tes préparations.</p>
+            <p className="text-sm text-muted">Trova, leggi e aggiusta tutte ’e bontà.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <select
-              aria-label="Filtrer par catégorie"
+              aria-label="Filtra pe’ categoria"
               value={catFilter}
               onChange={(e) => setCatFilter(e.target.value)}
               className="rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink outline-none focus:border-sage"
             >
-              <option value="">Toutes catégories</option>
+              <option value="">Tutte ’e categorie</option>
               {RECIPE_CATEGORIES.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
@@ -397,10 +397,10 @@ export function KitchenPage({
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
               <input
                 type="search"
-                aria-label="Rechercher une recette"
+                aria-label="Cerca na ricetta"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Rechercher..."
+                placeholder="Cerca..."
                 className="w-48 rounded-lg border border-line bg-paper py-2 pl-9 pr-3 text-sm text-ink outline-none focus:border-sage"
               />
             </div>
@@ -433,13 +433,13 @@ export function KitchenPage({
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="tabular-nums text-xs font-medium text-sage">
-                      {r.category} · {r.servings} personne{r.servings > 1 ? 's' : ''}
+                      {r.category} · {r.servings} person{r.servings === 1 ? 'a' : 'e'}
                     </p>
                     <h4 className="mt-0.5 truncate text-base font-semibold text-ink">
                       {r.name}
                     </h4>
                     <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">
-                      {r.ingredients || r.steps || 'Aucun détail ajouté.'}
+                      {r.ingredients || r.steps || 'Nisciun dettaglio miso ancora.'}
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       <button
@@ -447,21 +447,21 @@ export function KitchenPage({
                         onClick={() => setViewingRecipe(r)}
                         className="cursor-pointer whitespace-nowrap rounded-md bg-sage-soft px-3 py-1.5 text-xs font-semibold text-sage-dark hover:bg-sage/20"
                       >
-                        Consulter
+                        Legge
                       </button>
                       <button
                         type="button"
                         onClick={() => startEdit(r)}
                         className="cursor-pointer whitespace-nowrap rounded-md border border-line px-3 py-1.5 text-xs font-medium text-ink hover:bg-linen"
                       >
-                        Modifier
+                        Aggiusta
                       </button>
                       <button
                         type="button"
                         onClick={() => setPendingDelete(r)}
                         className="cursor-pointer whitespace-nowrap rounded-md border border-line px-3 py-1.5 text-xs font-medium text-danger hover:bg-danger-soft"
                       >
-                        Supprimer
+                        Leva
                       </button>
                     </div>
                   </div>
@@ -471,19 +471,19 @@ export function KitchenPage({
           </div>
         ) : (
           <div className="rounded-xl border border-dashed border-line bg-paper/60 px-6 py-10 text-center text-sm text-muted">
-            Aucune recette à afficher pour le moment.
+            Ccà nun c’è ancora nisciuna ricetta. Miettice ’a primma, ja’!
           </div>
         )}
       </section>
 
-      {/* Modale consultation */}
+      {/* Finestra di consultazione */}
       <Modal
         open={Boolean(viewingRecipe)}
         onClose={() => setViewingRecipe(null)}
         title={viewingRecipe?.name}
         eyebrow={
           viewingRecipe
-            ? `${viewingRecipe.category} · ${viewingRecipe.servings} personne${viewingRecipe.servings > 1 ? 's' : ''}`
+            ? `${viewingRecipe.category} · ${viewingRecipe.servings} person${viewingRecipe.servings === 1 ? 'a' : 'e'}`
             : undefined
         }
       >
@@ -498,20 +498,20 @@ export function KitchenPage({
               />
             )}
             <div>
-              <h4 className="text-xs font-semibold text-sage-dark">Ingrédients</h4>
+              <h4 className="text-xs font-semibold text-sage-dark">Che ce vò</h4>
               <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-ink">
                 {viewingRecipe.ingredients || '—'}
               </p>
             </div>
             <div>
-              <h4 className="text-xs font-semibold text-sage-dark">Préparation</h4>
+              <h4 className="text-xs font-semibold text-sage-dark">Comme se fà</h4>
               <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-ink">
                 {viewingRecipe.steps || '—'}
               </p>
             </div>
             {viewingRecipe.tip && (
               <div className="rounded-lg bg-sand px-4 py-3 text-sm text-sand-ink">
-                <strong>Astuce :</strong> {viewingRecipe.tip}
+                <strong>’O segreto:</strong> {viewingRecipe.tip}
               </div>
             )}
             <div className="flex flex-wrap gap-2 pt-2">
@@ -520,7 +520,7 @@ export function KitchenPage({
                 onClick={() => startEdit(viewingRecipe)}
                 className="cursor-pointer rounded-lg bg-sage-soft px-4 py-2 text-xs font-semibold text-sage-dark hover:bg-sage/20"
               >
-                Modifier
+                Aggiusta
               </button>
               <button
                 type="button"
@@ -531,7 +531,7 @@ export function KitchenPage({
                 }}
                 className="cursor-pointer rounded-lg bg-danger-soft px-4 py-2 text-xs font-semibold text-danger hover:opacity-90"
               >
-                Supprimer
+                Leva
               </button>
             </div>
           </div>
@@ -540,13 +540,13 @@ export function KitchenPage({
 
       <ConfirmModal
         open={Boolean(pendingDelete)}
-        title="Supprimer cette recette ?"
+        title="Vuò levà sta ricetta?"
         message={
           pendingDelete
-            ? `La recette « ${pendingDelete.name} » sera définitivement retirée de ton carnet.`
+            ? `’A ricetta «${pendingDelete.name}» se ne va pe’ sempe d’ ’o libbro tuo.`
             : ''
         }
-        confirmLabel="Supprimer"
+        confirmLabel="Leva"
         destructive
         onCancel={() => setPendingDelete(null)}
         onConfirm={async () => {
@@ -555,7 +555,7 @@ export function KitchenPage({
           setPendingDelete(null);
           if (editingId === id) resetForm();
           await onDeleteRecipe(id);
-          onToast('Recette supprimée.');
+          onToast('Ricetta levata.');
         }}
       />
     </div>

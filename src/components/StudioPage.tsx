@@ -171,7 +171,7 @@ export function StudioPage({
         syncSelectionUI();
         drawCanvas();
       } catch {
-        onToast('Impossible d’ajouter cette image.');
+        onToast('Nun se pò mettere sta fota!');
       }
     },
     [drawCanvas, onToast, pushUndo, syncSelectionUI]
@@ -192,7 +192,7 @@ export function StudioPage({
         const src = await compressImage(f, 1200, 0.85);
         await addImageFromSrc(src);
       } catch {
-        onToast('Impossible de lire une des images.');
+        onToast('Nun aggio potuto leggere una d’ ’e fote.');
       }
     }
   };
@@ -236,15 +236,15 @@ export function StudioPage({
     selectedRef.current = -1;
     syncSelectionUI();
     drawCanvas();
-    onToast('Toile effacée.');
+    onToast('Tela pulita liscia!');
   };
 
   const handleDownload = () => {
     drawCanvas(true);
     const canvas = canvasRef.current;
     if (canvas) {
-      downloadDataUrl(canvas.toDataURL('image/png'), 'ma-fresque.png');
-      onToast('Fresque exportée en PNG.');
+      downloadDataUrl(canvas.toDataURL('image/png'), 'o-quadro-mio.png');
+      onToast('Quadro esportato in PNG, nu capolavoro!');
     }
     drawCanvas(false);
   };
@@ -353,20 +353,20 @@ export function StudioPage({
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-semibold tracking-wide text-sage">L’atelier créatif</p>
+        <p className="text-xs font-semibold tracking-wide text-sage">’O laboratorio d’arte</p>
         <h2 className="font-display mt-1 text-4xl font-medium italic text-ink">
-          Mon atelier de fresques
+          ’O laboratorio mio
         </h2>
         <p className="mt-1 text-sm text-muted">
-          Compose une planche de souvenirs avec tes photos et tes mots.
+          Fà nu bell’affresco cu ’e fote e ’e parole tuoje.
         </p>
         <p className="mt-3 rounded-lg bg-sand px-4 py-3 text-xs leading-relaxed text-sand-ink">
-          Tes photos restent sur ton appareil pendant la création. Elles ne sont envoyées nulle part.
+          ’E fote restano sulamente ncopp’ a stu telefono mentre fatichi. Nun vanno ’a nisciuna parte!
         </p>
       </div>
 
       <section className="overflow-hidden rounded-xl border border-line bg-paper">
-        {/* Barre d'outils principale */}
+        {/* Barra degli strumenti principale */}
         <div className="flex flex-wrap items-center gap-2 border-b border-line bg-[#f6f2ea] p-3">
           <button
             type="button"
@@ -374,7 +374,7 @@ export function StudioPage({
             className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-sage-soft px-3 py-2 text-xs font-semibold text-sage-dark hover:bg-sage/20"
           >
             <ImagePlus className="h-3.5 w-3.5" />
-            Ajouter des photos
+            Miette fote
           </button>
           <input
             ref={fileInputRef}
@@ -389,7 +389,7 @@ export function StudioPage({
             type="button"
             onClick={() => {
               if (!galleryPhotos.length) {
-                onToast('Ta galerie est encore vide.');
+                onToast('’A galleria sta ancora vacante!');
                 return;
               }
               setGalleryPickerOpen(true);
@@ -397,7 +397,7 @@ export function StudioPage({
             className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-sage-soft px-3 py-2 text-xs font-semibold text-sage-dark hover:bg-sage/20"
           >
             <Images className="h-3.5 w-3.5" />
-            Depuis ma galerie
+            D’ ’a galleria
           </button>
 
           <button
@@ -406,7 +406,7 @@ export function StudioPage({
             className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-sage-soft px-3 py-2 text-xs font-semibold text-sage-dark hover:bg-sage/20"
           >
             <Type className="h-3.5 w-3.5" />
-            Ajouter un texte
+            Miette parole
           </button>
 
           <button
@@ -416,7 +416,7 @@ export function StudioPage({
             className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-paper px-3 py-2 text-xs font-medium text-ink hover:bg-linen disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Undo2 className="h-3.5 w-3.5" />
-            Annuler
+            Torna arreto
           </button>
 
           <button
@@ -427,7 +427,7 @@ export function StudioPage({
             }}
             className="cursor-pointer whitespace-nowrap rounded-lg border border-line bg-paper px-3 py-2 text-xs font-medium text-ink hover:bg-linen"
           >
-            Effacer
+            Cancella
           </button>
 
           <button
@@ -436,11 +436,11 @@ export function StudioPage({
             className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-sage px-3.5 py-2 text-xs font-semibold text-white hover:bg-sage-dark"
           >
             <Download className="h-3.5 w-3.5" />
-            Exporter PNG
+            Esporta PNG
           </button>
 
           <label className="ml-auto inline-flex items-center gap-2 text-xs font-medium text-muted">
-            Fond
+            Sfunno
             <input
               type="color"
               value={bgColor}
@@ -454,7 +454,7 @@ export function StudioPage({
           </label>
         </div>
 
-        {/* Barre contextuelle de sélection */}
+        {/* Barra contestuale di selezione */}
         <div className="flex min-h-[48px] flex-wrap items-center gap-2 border-b border-line bg-[#fbf9f5] px-3 py-2">
           {selectedIndex >= 0 ? (
             <>
@@ -464,7 +464,7 @@ export function StudioPage({
                 className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md bg-sage-soft px-2.5 py-1.5 text-xs font-semibold text-sage-dark hover:bg-sage/20"
               >
                 <ArrowUp className="h-3.5 w-3.5" />
-                Mettre devant
+                Miette annante
               </button>
               <button
                 type="button"
@@ -472,7 +472,7 @@ export function StudioPage({
                 className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md bg-sage-soft px-2.5 py-1.5 text-xs font-semibold text-sage-dark hover:bg-sage/20"
               >
                 <ArrowDown className="h-3.5 w-3.5" />
-                Mettre derrière
+                Miette arreto
               </button>
               {selectedType === 'text' && (
                 <>
@@ -485,10 +485,10 @@ export function StudioPage({
                     className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md bg-sage-soft px-2.5 py-1.5 text-xs font-semibold text-sage-dark hover:bg-sage/20"
                   >
                     <Pencil className="h-3.5 w-3.5" />
-                    Modifier le texte
+                    Cagna parole
                   </button>
                   <label className="inline-flex items-center gap-1.5 text-xs font-medium text-muted">
-                    Couleur
+                    Culore
                     <input
                       type="color"
                       value={textColor}
@@ -511,17 +511,17 @@ export function StudioPage({
                 className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md bg-danger-soft px-2.5 py-1.5 text-xs font-semibold text-danger hover:opacity-90"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                Supprimer
+                Leva
               </button>
             </>
           ) : (
             <span className="text-xs text-muted">
-              Sélectionne un élément sur la toile pour le déplacer, le redimensionner ou le réorganiser.
+              Tuocca nu piezzo ncopp’ ’a tela pe’ ’o spustà, fà cchiù gruosso o cagnà posto.
             </span>
           )}
         </div>
 
-        {/* Toile */}
+        {/* Tela */}
         <div className="bg-white">
           <canvas
             ref={canvasRef}
@@ -537,14 +537,14 @@ export function StudioPage({
       </section>
 
       <p className="text-xs text-muted">
-        Astuce : clique ou touche un élément pour le sélectionner, fais-le glisser pour le déplacer, et tire le petit rond en bas à droite pour le redimensionner.
+        Trucchetto: clicca o tuocca nu piezzo, trascinalo addò vuò e tira ’o pallino sotto a destra pe’ ’o fà cchiù gruosso o piccerillo!
       </p>
 
-      {/* Sélecteur depuis la galerie */}
+      {/* Selezione dalla galleria */}
       <Modal
         open={galleryPickerOpen}
         onClose={() => setGalleryPickerOpen(false)}
-        title="Choisir une photo de ma galerie"
+        title="Piglia na fota d’ ’a galleria"
         maxWidth="2xl"
       >
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
@@ -576,13 +576,13 @@ export function StudioPage({
         </div>
       </Modal>
 
-      {/* Ajout de texte */}
+      {/* Aggiunta testo */}
       <TextPromptModal
         open={addTextOpen}
-        title="Ajouter un texte"
-        label="Texte à afficher sur la fresque"
-        placeholder="Un mot, une date, un souvenir..."
-        submitLabel="Ajouter"
+        title="Miette parole"
+        label="Che vuò scrivere ncopp’ ’a tela?"
+        placeholder="Na parola, na data, nu ricordo..."
+        submitLabel="Miette"
         onCancel={() => setAddTextOpen(false)}
         onSubmit={(text) => {
           setAddTextOpen(false);
@@ -602,13 +602,13 @@ export function StudioPage({
         }}
       />
 
-      {/* Modification de texte */}
+      {/* Modifica testo */}
       <TextPromptModal
         open={editTextValue !== null}
-        title="Modifier le texte"
-        label="Nouveau texte"
+        title="Cagna ’e parole"
+        label="Testo novo"
         initialValue={editTextValue ?? ''}
-        submitLabel="Mettre à jour"
+        submitLabel="Aggiorna"
         onCancel={() => setEditTextValue(null)}
         onSubmit={(next) => {
           setEditTextValue(null);
@@ -623,9 +623,9 @@ export function StudioPage({
 
       <ConfirmModal
         open={confirmClear}
-        title="Effacer la fresque en cours ?"
-        message="Tous les éléments seront retirés de la toile (tu pourras toujours cliquer sur Annuler)."
-        confirmLabel="Effacer"
+        title="Vuò scancellà tutto ’o quadro?"
+        message="Tutto se ne va d’ ’a tela (ma può sempe fà Torna arreto)."
+        confirmLabel="Cancella"
         destructive
         onCancel={() => setConfirmClear(false)}
         onConfirm={() => {

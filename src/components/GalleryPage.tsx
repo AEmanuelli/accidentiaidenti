@@ -42,16 +42,16 @@ export function GalleryPage({
             id: Date.now() + Math.floor(Math.random() * 100_000),
             name: cleanName,
             data,
-            date: new Date().toLocaleDateString('fr-FR'),
+            date: new Date().toLocaleDateString('it-IT'),
           });
         } catch {
           // Skip unreadable image file
         }
       }
       if (added.length && (await onAddPhotos(added))) {
-        onToast(`${added.length} photo${added.length > 1 ? 's' : ''} ajoutée${added.length > 1 ? 's' : ''}.`);
+        onToast(`${added.length} fot${added.length === 1 ? 'a' : 'e'} mis${added.length === 1 ? 'a' : 'e'}, che bellezza!`);
       } else if (!added.length) {
-        onToast('Aucune image n’a pu être importée.');
+        onToast('Nisciuna fota è trasuta, mammà!');
       }
     } finally {
       setBusy(false);
@@ -61,20 +61,20 @@ export function GalleryPage({
   return (
     <div className="space-y-8">
       <div>
-        <p className="text-xs font-semibold tracking-wide text-sage">La mémoire en images</p>
-        <h2 className="font-display mt-1 text-4xl font-medium italic text-ink">Mes photos</h2>
+        <p className="text-xs font-semibold tracking-wide text-sage">’E ricorde in fota</p>
+        <h2 className="font-display mt-1 text-4xl font-medium italic text-ink">’E fote mie</h2>
         <p className="mt-1 text-sm text-muted">
-          Un album personnel pour retrouver les images qui comptent.
+          N’album tutto mio pe’ guardà ’e facce belle e ’e mumente d’oro.
         </p>
       </div>
 
       <section className="flex flex-col justify-between gap-4 rounded-xl border border-line bg-paper p-5 sm:flex-row sm:items-center md:p-6">
         <div>
           <h3 className="font-display text-2xl font-medium italic text-ink">
-            Ajouter à ma galerie
+            Miette fote nove
           </h3>
           <p className="mt-1 text-sm text-muted">
-            Les photos sont automatiquement redimensionnées pour rester fluides dans le navigateur.
+            ’E fote se fanne cchiù leggere da sole accussì ’o telefono corre liscio.
           </p>
         </div>
         <button
@@ -84,7 +84,7 @@ export function GalleryPage({
           className="inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg bg-sage-soft px-4 py-2.5 text-sm font-semibold text-sage-dark transition-colors hover:bg-sage/20 disabled:opacity-50"
         >
           <Upload className="h-4 w-4" />
-          {busy ? 'Importation…' : 'Choisir des photos'}
+          {busy ? 'Caricanno…' : 'Piglia ’e fote'}
         </button>
         <input
           ref={inputRef}
@@ -98,11 +98,11 @@ export function GalleryPage({
 
       <section className="space-y-4">
         <div>
-          <h2 className="font-display text-3xl font-medium italic text-ink">Ma collection</h2>
+          <h2 className="font-display text-3xl font-medium italic text-ink">’A raccolta mia</h2>
           <p className="tabular-nums text-sm text-muted">
             {photos.length
-              ? `${photos.length} photo${photos.length > 1 ? 's' : ''} dans ta galerie.`
-              : 'Aucune photo pour le moment.'}
+              ? `${photos.length} fot${photos.length === 1 ? 'a' : 'e'} dinto a sta galleria.`
+              : 'Ancora nisciuna fota.'}
           </p>
         </div>
 
@@ -119,7 +119,7 @@ export function GalleryPage({
                   <button
                     type="button"
                     onClick={() => setViewing(p)}
-                    aria-label={`Agrandir ${p.name}`}
+                    aria-label={`Allarga ${p.name}`}
                     className="group relative aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-lg bg-rose-soft"
                   >
                     <img
@@ -138,14 +138,14 @@ export function GalleryPage({
                       onClick={() => onSendToStudio(p)}
                       className="flex-1 cursor-pointer whitespace-nowrap rounded-md bg-sage-soft px-2.5 py-1.5 text-xs font-semibold text-sage-dark transition-colors hover:bg-sage/20"
                     >
-                      Atelier
+                      Laboratorio
                     </button>
                     <button
                       type="button"
                       onClick={() => setPendingDelete(p)}
                       className="cursor-pointer whitespace-nowrap rounded-md border border-line px-2.5 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-danger-soft hover:text-danger"
                     >
-                      Retirer
+                      Leva
                     </button>
                   </div>
                 </figure>
@@ -154,7 +154,7 @@ export function GalleryPage({
           </div>
         ) : (
           <div className="rounded-xl border border-dashed border-line bg-paper/60 px-6 py-10 text-center text-sm text-muted">
-            Aucune photo pour le moment. Ajoute tes propres images pour commencer ton album.
+            Ancora nisciuna fota. Miettice ’a primma pe’ accumincià ’o libbro!
           </div>
         )}
       </section>
@@ -182,7 +182,7 @@ export function GalleryPage({
                 className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-sage-soft px-3.5 py-2 text-xs font-semibold text-sage-dark hover:bg-sage/20"
               >
                 <Pencil className="h-3.5 w-3.5" />
-                Renommer
+                Cagna nomme
               </button>
               <button
                 type="button"
@@ -194,7 +194,7 @@ export function GalleryPage({
                 className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-sage-soft px-3.5 py-2 text-xs font-semibold text-sage-dark hover:bg-sage/20"
               >
                 <Palette className="h-3.5 w-3.5" />
-                Utiliser dans l’atelier
+                Miette ’o laboratorio
               </button>
               <button
                 type="button"
@@ -207,7 +207,7 @@ export function GalleryPage({
                 className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-line px-3.5 py-2 text-xs font-medium text-ink hover:bg-linen"
               >
                 <Download className="h-3.5 w-3.5" />
-                Télécharger
+                Scarica
               </button>
               <button
                 type="button"
@@ -219,7 +219,7 @@ export function GalleryPage({
                 className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-danger-soft px-3.5 py-2 text-xs font-semibold text-danger hover:opacity-90"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                Retirer
+                Leva
               </button>
             </div>
           </div>
@@ -228,10 +228,10 @@ export function GalleryPage({
 
       <TextPromptModal
         open={Boolean(renaming)}
-        title="Renommer la photo"
-        label="Nouvelle légende"
+        title="Cagna ’o nomme"
+        label="Scritte nove"
         initialValue={renaming?.name ?? ''}
-        submitLabel="Enregistrer"
+        submitLabel="Stipa"
         onCancel={() => setRenaming(null)}
         onSubmit={async (newName) => {
           if (!renaming) return;
@@ -239,19 +239,19 @@ export function GalleryPage({
           setRenaming(null);
           await onRenamePhoto(id, newName);
           setViewing((prev) => (prev && prev.id === id ? { ...prev, name: newName } : prev));
-          onToast('Légende mise à jour.');
+          onToast('Nomme cagnato!');
         }}
       />
 
       <ConfirmModal
         open={Boolean(pendingDelete)}
-        title="Retirer cette photo ?"
+        title="Vuò levà sta fota?"
         message={
           pendingDelete
-            ? `La photo « ${pendingDelete.name} » sera retirée de ta galerie.`
+            ? `’A fota «${pendingDelete.name}» se ne va d’ ’a galleria.`
             : ''
         }
-        confirmLabel="Retirer"
+        confirmLabel="Leva"
         destructive
         onCancel={() => setPendingDelete(null)}
         onConfirm={async () => {
@@ -259,7 +259,7 @@ export function GalleryPage({
           const id = pendingDelete.id;
           setPendingDelete(null);
           await onDeletePhoto(id);
-          onToast('Photo retirée.');
+          onToast('Fota levata.');
         }}
       />
     </div>

@@ -14,27 +14,27 @@ const TEMPLATES: Array<{
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   {
-    title: 'Améliorer une recette',
-    desc: 'Clarifier les étapes ou proposer des variantes.',
-    prompt: 'Aide-moi à améliorer cette recette sans perdre son esprit familial :\n\n',
+    title: 'Aggiustà na ricetta',
+    desc: 'Fà vedè meglio ’e passaggi o mett’ na variante.',
+    prompt: 'Aiutame a aggiustà sta ricetta senza perdere ’o sapore ’e famiglia:\n\n',
     icon: ChefHat,
   },
   {
-    title: 'Faire mûrir une idée',
-    desc: 'Structurer une fulgurance.',
-    prompt: 'Aide-moi à organiser et reformuler cette idée :\n\n',
+    title: 'Fà cresce n’idea',
+    desc: 'Mett’ ’n ordine nu penziero bello.',
+    prompt: 'Aiutame a sistemà e scrivere meglio sta idea:\n\n',
     icon: BookOpen,
   },
   {
-    title: 'Améliorer mon CV',
-    desc: 'Rendre le parcours plus clair et convaincant.',
-    prompt: 'Aide-moi à améliorer la rédaction de mon CV :\n\n',
+    title: 'Aggiustà ’o CV mio',
+    desc: 'Fà vedè quanta valgo, bello chiaro.',
+    prompt: 'Aiutame a scrivere nu CV ch’è na meraviglia:\n\n',
     icon: Briefcase,
   },
   {
-    title: 'Imaginer une fresque',
-    desc: 'Préparer une composition visuelle.',
-    prompt: 'Propose-moi une composition de fresque harmonieuse à partir de ce thème :\n\n',
+    title: 'Immaginà n’affresco',
+    desc: 'Pensà a na bella composizione.',
+    prompt: 'Conzigliame na composizione bell’e armoniosa pe’ n’affresco cu stu tema:\n\n',
     icon: Palette,
   },
 ];
@@ -59,53 +59,53 @@ export function AssistantPage({ cv, onToast }: AssistantPageProps) {
       cv.cvName,
       cv.cvTitle,
       cv.cvContact,
-      cv.cvProfile ? `Profil : ${cv.cvProfile}` : '',
-      cv.cvExperience ? `Expériences :\n${cv.cvExperience}` : '',
-      cv.cvEducation ? `Formation :\n${cv.cvEducation}` : '',
-      cv.cvSkills ? `Compétences :\n${cv.cvSkills}` : '',
+      cv.cvProfile ? `Chi sì: ${cv.cvProfile}` : '',
+      cv.cvExperience ? `Fatiche:\n${cv.cvExperience}` : '',
+      cv.cvEducation ? `Scole:\n${cv.cvEducation}` : '',
+      cv.cvSkills ? `Che saje fà:\n${cv.cvSkills}` : '',
     ]
       .filter((part): part is string => Boolean(part && part.trim()))
       .join('\n\n');
 
     if (!summary) {
-      onToast('Ton CV est encore vide.');
+      onToast('’O CV tuo sta ancora vacante!');
       return;
     }
 
     setText((prev) => `${prev}${prev ? '\n\n' : ''}${summary}`);
-    onToast('CV inséré dans ta demande.');
+    onToast('CV miso dinto ’a richiesta!');
   };
 
   const copyPrompt = async () => {
     const trimmed = text.trim();
     if (!trimmed) {
-      onToast('Écris une demande à copier.');
+      onToast('Scrive primma coccosa da copià!');
       return;
     }
     try {
       await navigator.clipboard.writeText(trimmed);
-      onToast('Demande copiée.');
+      onToast('Richiesta copiata, ja’!');
     } catch {
       textareaRef.current?.select();
-      onToast('Sélectionne puis copie le texte.');
+      onToast('Sceglie ’e parole e copiale.');
     }
   };
 
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-semibold tracking-wide text-sage">À la demande</p>
+        <p className="text-xs font-semibold tracking-wide text-sage">Quanno te serve</p>
         <h2 className="font-display mt-1 text-4xl font-medium italic text-ink">
-          Mon assistant
+          L’aiutante
         </h2>
         <p className="mt-1 text-sm text-muted">
-          Un espace pour préparer une demande d’aide quand tu en as envie, sans automatisme.
+          Nu posto pe’ preparà na domanda cu calma, senza nisciuno ca s’impiccia.
         </p>
       </div>
 
       <section className="space-y-5 rounded-xl border border-line bg-paper p-5 md:p-6">
         <h3 className="font-display text-2xl font-medium italic text-ink">
-          Que souhaites-tu faire ?
+          Che vuò fà oggi?
         </h3>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -126,12 +126,12 @@ export function AssistantPage({ cv, onToast }: AssistantPageProps) {
         </div>
 
         <p className="rounded-lg bg-sand px-4 py-3 text-xs leading-relaxed text-sand-ink">
-          Aucun texte personnel n’est transmis à un service externe. Tu peux préparer ta demande ici puis la copier pour l’utiliser dans l’assistant de ton choix.
+          Nisciuna parola toja parte pe’ fora. Pripara ’a domanda ccà e copiala addò te piace ’e cchiù.
         </p>
 
         <div>
           <label htmlFor="assistantText" className="mb-1.5 block text-xs font-semibold text-muted">
-            Ta demande
+            ’A richiesta toja
           </label>
           <textarea
             ref={textareaRef}
@@ -139,7 +139,7 @@ export function AssistantPage({ cv, onToast }: AssistantPageProps) {
             rows={7}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Écris ce dont tu as besoin..."
+            placeholder="Scrive che te serve, senza scuorno..."
             className="w-full resize-y rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm leading-relaxed text-ink outline-none focus:border-sage"
           />
         </div>
@@ -151,14 +151,14 @@ export function AssistantPage({ cv, onToast }: AssistantPageProps) {
             className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-sage px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sage-dark"
           >
             <Copy className="h-4 w-4" />
-            Copier ma demande
+            Copia ’a richiesta
           </button>
           <button
             type="button"
             onClick={insertCV}
             className="cursor-pointer whitespace-nowrap rounded-lg bg-sage-soft px-4 py-2.5 text-sm font-semibold text-sage-dark transition-colors hover:bg-sage/20"
           >
-            Insérer mon CV
+            Miette ’o CV mio
           </button>
         </div>
       </section>

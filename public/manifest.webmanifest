@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "Son univers",
-  "short_name": "Son univers",
-  "description": "Un espace personnel pour garder ses recettes, ses fulgurances, ses photos, ses fresques et son CV.",
+  "name": "’O munno suo",
+  "short_name": "’O munno suo",
+  "description": "Nu spazio personale pe’ tenè ricette, penziere, fote, affresche e ’o CV.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f8f5ef",
   "theme_color": "#f8f5ef",
-  "lang": "fr",
+  "lang": "nap",
   "icons": [
     {
       "src": "./icon.svg",

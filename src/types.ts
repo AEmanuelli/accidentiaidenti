@@ -8,21 +8,21 @@ export type PageId =
   | 'assistant';
 
 export const RECIPE_CATEGORIES = [
-  'Entrée',
-  'Plat',
-  'Dessert',
-  'Goûter',
-  'Boisson',
-  'Autre',
+  'Antipasto',
+  'Primmo / Seconno',
+  'Doce',
+  'Merenda',
+  'Bevanda',
+  'N’ata cosa',
 ] as const;
 
 export const NOTE_TAGS = [
-  'Idée',
-  'Souvenir',
-  'À faire',
-  'Écriture',
-  'Inspiration',
-  'Personnel',
+  'Idea',
+  'Ricordo',
+  'Da fà',
+  'Scrittura',
+  'Ispirazione',
+  'Personale',
 ] as const;
 
 export interface Recipe {

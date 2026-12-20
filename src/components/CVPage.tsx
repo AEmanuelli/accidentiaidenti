@@ -18,42 +18,42 @@ const FIELDS: Array<{
   multiline?: boolean;
   rows?: number;
 }> = [
-  { key: 'cvName', label: 'Nom et prénom', placeholder: 'Prénom NOM' },
+  { key: 'cvName', label: 'Nomme e cognomme', placeholder: 'Nomme COGNOMME' },
   {
     key: 'cvTitle',
-    label: 'Intitulé professionnel',
-    placeholder: 'Ex. Assistante administrative',
+    label: 'Che mestiere faje',
+    placeholder: 'Es. ’A regina d’ ’o palazzo',
   },
   {
     key: 'cvContact',
-    label: 'Coordonnées publiques souhaitées',
-    placeholder: 'E-mail professionnel · Ville',
+    label: 'Comme te ponno chiammà',
+    placeholder: 'Email seria · Città',
   },
   {
     key: 'cvProfile',
-    label: 'Profil',
-    placeholder: 'Quelques lignes pour présenter ton parcours...',
+    label: 'Chi sì',
+    placeholder: 'Dduje righe pe’ fà capì quanto vale ’o core tuo...',
     multiline: true,
     rows: 3,
   },
   {
     key: 'cvExperience',
-    label: 'Expériences professionnelles',
-    placeholder: 'Poste — entreprise — dates\nMissions et réalisations...',
+    label: 'Addò hê faticato',
+    placeholder: 'Posto — fatica — anne\nCose belle ca hê fatto...',
     multiline: true,
     rows: 5,
   },
   {
     key: 'cvEducation',
-    label: 'Formation',
-    placeholder: 'Diplômes, formations, années...',
+    label: 'Scole e diplome',
+    placeholder: 'Scole, corsi, carte...',
     multiline: true,
     rows: 3,
   },
   {
     key: 'cvSkills',
-    label: 'Compétences',
-    placeholder: 'Compétences, langues, outils...',
+    label: 'Che saje fà buono',
+    placeholder: 'Doti, lingue, trucchetti...',
     multiline: true,
     rows: 3,
   },
@@ -66,7 +66,7 @@ function CVSection({ title, value }: { title: string; value?: string }) {
         {title}
       </h4>
       <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-ink">
-        {value?.trim() || 'À compléter'}
+        {value?.trim() || 'Manco ancora scritto'}
       </p>
     </section>
   );
@@ -88,21 +88,21 @@ export function CVPage({
   return (
     <div className="space-y-6">
       <div className="no-print space-y-2">
-        <p className="text-xs font-semibold tracking-wide text-sage">Mon parcours</p>
-        <h2 className="font-display text-4xl font-medium italic text-ink">Mon CV</h2>
+        <p className="text-xs font-semibold tracking-wide text-sage">’A storia mia</p>
+        <h2 className="font-display text-4xl font-medium italic text-ink">’O CV mio</h2>
         <p className="text-sm text-muted">
-          Un espace pour préparer une présentation claire et professionnelle.
+          Pe’ fà na bella figura cu tutti, bella chiara e pulita.
         </p>
         <p className="mt-3 rounded-lg bg-sand px-4 py-3 text-xs leading-relaxed text-sand-ink">
-          Ton CV reste privé dans ce navigateur. L’aperçu se met à jour en direct et peut être imprimé ou enregistré en PDF.
+          ’O CV tuo resta privato ccà. Se cagna mentre scrive e ’o può stampà o salvà in PDF.
         </p>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1.02fr_0.98fr]">
-        {/* Éditeur */}
+        {/* Modulo */}
         <div className="no-print space-y-4 rounded-xl border border-line bg-paper p-5 md:p-6">
           <h3 className="font-display text-2xl font-medium italic text-ink">
-            Mes informations
+            ’E dati mie
           </h3>
 
           {FIELDS.map(({ key, label, placeholder, multiline, rows }) => (
@@ -137,28 +137,28 @@ export function CVPage({
               type="button"
               onClick={async () => {
                 if (await onSaveCV(cv)) {
-                  onToast('Ton CV est enregistré.');
+                  onToast('’O CV tuo è stipato, bell’e buono!');
                 }
               }}
               className="cursor-pointer whitespace-nowrap rounded-lg bg-sage px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sage-dark"
             >
-              Enregistrer mon CV
+              Salva ’o CV mio
             </button>
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
               className="cursor-pointer whitespace-nowrap rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-linen"
             >
-              Effacer
+              Cancella
             </button>
           </div>
         </div>
 
-        {/* Aperçu temps réel */}
+        {/* Anteprima in diretta */}
         <div className="rounded-xl border border-line bg-paper p-5 md:p-6 print-cv-sheet">
           <div className="no-print mb-4 flex items-center justify-between gap-3">
             <h3 className="font-display text-2xl font-medium italic text-ink">
-              Aperçu du CV
+              Comme esce
             </h3>
             <button
               type="button"
@@ -166,42 +166,42 @@ export function CVPage({
               className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-sage-soft px-3.5 py-2 text-xs font-semibold text-sage-dark transition-colors hover:bg-sage/20"
             >
               <Printer className="h-3.5 w-3.5" />
-              Imprimer / PDF
+              Stampa / PDF
             </button>
           </div>
 
           <div className="min-h-[460px] rounded-xl border border-line bg-white p-6 md:p-7 print-cv-sheet">
             <header className="mb-5 border-b-2 border-sage pb-4">
               <div className="font-display text-3xl font-medium italic leading-tight text-ink md:text-4xl">
-                {cv.cvName?.trim() || 'Prénom NOM'}
+                {cv.cvName?.trim() || 'Nomme COGNOMME'}
               </div>
               <div className="mt-0.5 text-sm font-semibold text-sage">
-                {cv.cvTitle?.trim() || 'Intitulé professionnel'}
+                {cv.cvTitle?.trim() || 'Che mestiere faje'}
               </div>
               <div className="mt-1.5 text-xs text-muted">
-                {cv.cvContact?.trim() || 'Coordonnées'}
+                {cv.cvContact?.trim() || 'Comme te chiammano'}
               </div>
             </header>
 
-            <CVSection title="PROFIL" value={cv.cvProfile} />
-            <CVSection title="EXPÉRIENCES" value={cv.cvExperience} />
-            <CVSection title="FORMATION" value={cv.cvEducation} />
-            <CVSection title="COMPÉTENCES" value={cv.cvSkills} />
+            <CVSection title="CHI SÌ" value={cv.cvProfile} />
+            <CVSection title="FATICHE" value={cv.cvExperience} />
+            <CVSection title="SCOLE" value={cv.cvEducation} />
+            <CVSection title="CHE SAJE FÀ" value={cv.cvSkills} />
           </div>
         </div>
       </div>
 
       <ConfirmModal
         open={confirmReset}
-        title="Effacer le CV ?"
-        message="Tous les champs du CV seront vidés sur cet appareil."
-        confirmLabel="Effacer"
+        title="Vuò scancellà tutto ’o CV?"
+        message="Tutti ’e campi d’ ’o CV se vacano ccà ncoppa."
+        confirmLabel="Cancella"
         destructive
         onCancel={() => setConfirmReset(false)}
         onConfirm={async () => {
           setConfirmReset(false);
           await onResetCV();
-          onToast('CV réinitialisé.');
+          onToast('CV pulito liscio!');
         }}
       />
     </div>

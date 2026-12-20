@@ -29,13 +29,13 @@ const NAV_ITEMS: Array<{
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: 'home', label: 'Accueil', icon: Home },
-  { id: 'kitchen', label: 'Ma cuisine', icon: ChefHat },
-  { id: 'notes', label: 'Fulgurances', icon: BookOpen },
-  { id: 'studio', label: 'Mon atelier', icon: Palette },
-  { id: 'gallery', label: 'Mes photos', icon: ImageIcon },
-  { id: 'cv', label: 'Mon CV', icon: Briefcase },
-  { id: 'assistant', label: 'Assistant', icon: Sparkles },
+  { id: 'home', label: 'Casa', icon: Home },
+  { id: 'kitchen', label: '’A cucina mia', icon: ChefHat },
+  { id: 'notes', label: 'Penziere & Lampi', icon: BookOpen },
+  { id: 'studio', label: '’O laboratorio mio', icon: Palette },
+  { id: 'gallery', label: '’E fote mie', icon: ImageIcon },
+  { id: 'cv', label: '’O CV mio', icon: Briefcase },
+  { id: 'assistant', label: 'L’aiutante', icon: Sparkles },
 ];
 
 interface PendingImport {
@@ -100,7 +100,7 @@ export default function App() {
       : [entry, ...recipes];
     const ok = await persistValue('recipes', next);
     if (!ok) {
-      showToast('Espace insuffisant pour sauvegarder cette recette.');
+      showToast('Uè, nun c’è cchiù spazio pe’ salvà sta ricetta!');
       return false;
     }
     setRecipes(next);
@@ -120,7 +120,7 @@ export default function App() {
       : [entry, ...notes];
     const ok = await persistValue('notes', next);
     if (!ok) {
-      showToast('Espace insuffisant pour sauvegarder cette note.');
+      showToast('Uè, nun c’è cchiù spazio pe’ salvà sta nota!');
       return false;
     }
     setNotes(next);
@@ -138,7 +138,7 @@ export default function App() {
     const next = [...added, ...photos];
     const ok = await persistValue('photos', next);
     if (!ok) {
-      showToast('Espace insuffisant pour sauvegarder ces photos.');
+      showToast('Uè, nun c’è cchiù spazio pe’ salvà ste fote!');
       return false;
     }
     setPhotos(next);
@@ -163,14 +163,14 @@ export default function App() {
     studioSeqRef.current += 1;
     setIncomingStudioPhoto({ seq: studioSeqRef.current, data: src });
     navigate('studio');
-    showToast('Photo ajoutée à l’atelier.');
+    showToast('Fota messa dinto ’o laboratorio, bell’e buono!');
   };
 
   // CV
   const handleSaveCV = async (next: CVData): Promise<boolean> => {
     const ok = await persistValue('cv', next);
     if (!ok) {
-      showToast('Espace insuffisant pour sauvegarder le CV.');
+      showToast('Nun c’è cchiù spazio pe’ salvà ’o CV!');
       return false;
     }
     setCV(next);
@@ -198,16 +198,16 @@ export default function App() {
     const a = document.createElement('a');
     const day = new Date().toISOString().slice(0, 10);
     a.href = url;
-    a.download = `son-univers-sauvegarde-${day}.json`;
+    a.download = `o-munno-suo-salvataggio-${day}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-    const stamp = new Date().toLocaleDateString('fr-FR');
+    const stamp = new Date().toLocaleDateString('it-IT');
     setLastBackup(stamp);
     await persistValue('lastBackup', stamp);
-    showToast('Sauvegarde exportée.');
+    showToast('Salvataggio pronto, ja’!');
   };
 
   const handleImportBackupFile = async (file: File) => {
@@ -221,7 +221,7 @@ export default function App() {
           !Array.isArray(data.notes) &&
           !Array.isArray(data.photos))
       ) {
-        showToast('Ce fichier ne semble pas être une sauvegarde valide.');
+        showToast('Stu file nun pare nu salvataggio buono, mammà!');
         return;
       }
       setPendingImport({
@@ -237,7 +237,7 @@ export default function App() {
         cv: data.cv && typeof data.cv === 'object' ? data.cv : {},
       });
     } catch {
-      showToast('Impossible de lire ce fichier de sauvegarde.');
+      showToast('Nun aggio potuto leggere stu file!');
     }
   };
 
@@ -256,7 +256,7 @@ export default function App() {
       persistValue('photos', data.photos),
       persistValue('cv', data.cv),
     ]);
-    showToast('Sauvegarde restaurée avec succès.');
+    showToast('Tutto rimesso a posto, bell’e buono!');
   };
 
   return (
@@ -267,10 +267,10 @@ export default function App() {
           <div className="flex items-center gap-2 lg:block">
             <Flower2 className="h-6 w-6 text-rose lg:h-7 lg:w-7" aria-hidden="true" />
             <h1 className="font-display text-2xl font-medium italic leading-tight text-ink lg:mt-1.5 lg:text-3xl">
-              Son univers
+              ’O munno suo
             </h1>
             <p className="hidden text-[11px] tracking-[0.16em] text-muted lg:mt-0.5 lg:block">
-              Un jardin à soi
+              Nu giardino tutto suo
             </p>
           </div>
           <div className="lg:hidden">
@@ -279,7 +279,7 @@ export default function App() {
         </div>
 
         <nav
-          aria-label="Navigation principale"
+          aria-label="Navigazione principale"
           className="flex gap-1 overflow-x-auto pb-1 lg:grid lg:gap-1 lg:overflow-visible lg:pb-0"
         >
           {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
@@ -305,7 +305,7 @@ export default function App() {
 
         <div className="mt-auto hidden space-y-3 px-3 pt-4 lg:block">
           <PWAInstallButton />
-          <p className="font-display text-sm italic text-muted">« Cultiver ses idées »</p>
+          <p className="font-display text-sm italic text-muted">« Coltivà ’e penziere, cu ’o core »</p>
         </div>
       </aside>
 
@@ -313,7 +313,7 @@ export default function App() {
       <main className="print-main mx-auto w-full max-w-[1280px] px-4 py-5 sm:px-7 md:py-7 lg:px-12 lg:pb-16">
         <header className="no-print mb-6 flex items-center justify-between gap-4 border-b border-line/70 pb-4">
           <p className="whitespace-nowrap text-xs font-semibold tracking-wide text-sage">
-            Mon espace personnel
+            ’O spazio mio personale
           </p>
           <p className="whitespace-nowrap text-xs capitalize text-muted sm:text-sm">
             {todayLabel}
@@ -387,19 +387,19 @@ export default function App() {
       {!isOnline && (
         <div className="no-print fixed bottom-5 left-5 z-50 inline-flex items-center gap-2 rounded-xl bg-sand px-3.5 py-2 text-xs font-semibold text-sand-ink shadow-md border border-line">
           <WifiOff className="h-3.5 w-3.5" />
-          Mode hors ligne — données locales disponibles
+          Senza linea — tutto è salvato ccà!
         </div>
       )}
 
       <ConfirmModal
         open={Boolean(pendingImport)}
-        title="Importer cette sauvegarde ?"
+        title="Mett’ dinto stu salvataggio?"
         message={
           pendingImport
-            ? `Importer ${pendingImport.recipes.length} recette(s), ${pendingImport.notes.length} note(s), ${pendingImport.photos.length} photo(s) et le CV ?\nCela remplacera les données actuellement présentes sur cet appareil.`
+            ? `Vuo’ importà ${pendingImport.recipes.length} ricett${pendingImport.recipes.length === 1 ? 'a' : 'e'}, ${pendingImport.notes.length} not${pendingImport.notes.length === 1 ? 'a' : 'e'}, ${pendingImport.photos.length} fote e ’o CV?\nChillo che sta mò ncopp’ a stu telefono se ne va.`
             : ''
         }
-        confirmLabel="Restaurer"
+        confirmLabel="Ripristina, ja’"
         onCancel={() => setPendingImport(null)}
         onConfirm={confirmImport}
       />

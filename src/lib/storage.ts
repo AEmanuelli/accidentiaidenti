@@ -1,3 +1,4 @@
+import { EXAMPLE_RECIPES } from '../data/exampleRecipes';
 import type { CVData, GalleryPhoto, LoadedStoreData, Note, Recipe } from '../types';
 
 const DB_NAME = 'son_univers_db';
@@ -16,7 +17,7 @@ export function parseFrNum(value: string | number | null | undefined): number {
 }
 
 export function formatFrenchDate(date: Date = new Date()): string {
-  return new Intl.DateTimeFormat('fr-FR', {
+  return new Intl.DateTimeFormat('it-IT', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -117,18 +118,31 @@ export async function loadAllData(): Promise<LoadedStoreData> {
     return val ?? fallback;
   };
 
-  const [recipesRaw, notesRaw, photosRaw, cvRaw, lastBackup] = await Promise.all([
+  const [recipesRaw, notesRaw, photosRaw, cvRaw, lastBackup, exampleSeeded] = await Promise.all([
     readWithMigration<Recipe[]>('recipes', []),
     readWithMigration<Note[]>('notes', []),
     readWithMigration<GalleryPhoto[]>('photos', []),
     readWithMigration<CVData>('cv', {}),
     readWithMigration<string | null>('lastBackup', null),
+    readWithMigration<boolean>('recipesExampleSeededV1', false),
   ]);
 
+  let recipes = Array.isArray(recipesRaw)
+    ? recipesRaw.map((r) => ({ ...r, photo: safeImgSrc(r.photo) }))
+    : [];
+
+  if (!exampleSeeded && recipes.length === 0) {
+    recipes = EXAMPLE_RECIPES;
+    await Promise.all([
+      persistValue('recipes', recipes),
+      persistValue('recipesExampleSeededV1', true),
+    ]);
+  } else if (!exampleSeeded) {
+    await persistValue('recipesExampleSeededV1', true);
+  }
+
   return {
-    recipes: Array.isArray(recipesRaw)
-      ? recipesRaw.map((r) => ({ ...r, photo: safeImgSrc(r.photo) }))
-      : [],
+    recipes,
     notes: Array.isArray(notesRaw) ? notesRaw : [],
     photos: Array.isArray(photosRaw)
       ? photosRaw.filter((p) => Boolean(safeImgSrc(p.data))).map((p) => ({ ...p, data: safeImgSrc(p.data) }))
@@ -143,7 +157,7 @@ export function readFileAsDataURL(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result ?? ''));
-    reader.onerror = () => reject(reader.error ?? new Error('Lecture impossible'));
+    reader.onerror = () => reject(reader.error ?? new Error('Nun se pò leggere'));
     reader.readAsDataURL(file);
   });
 }
@@ -152,7 +166,7 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error('Image invalide'));
+    img.onerror = () => reject(new Error('St’immagine nun è bona'));
     img.src = src;
   });
 }
@@ -194,6 +208,6 @@ export function sanitizeFilename(name: string): string {
       .trim()
       .toLowerCase()
       .replace(/[^a-z0-9àâäéèêëïîôùûüç_-]+/gi, '-')
-      .replace(/^-+|-+$/g, '') || 'photo'
+      .replace(/^-+|-+$/g, '') || 'foto'
   );
 }

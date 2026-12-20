@@ -32,38 +32,38 @@ const TILES: Array<{
 }> = [
   {
     page: 'kitchen',
-    title: 'Ma cuisine',
-    desc: 'Recettes, photos et conversions.',
+    title: '’A cucina mia',
+    desc: 'Ricette, fote e proporzioni p’ ’e maccherune.',
     icon: ChefHat,
   },
   {
     page: 'notes',
-    title: 'Mes fulgurances',
-    desc: 'Les idées à ne pas laisser filer.',
+    title: 'Penziere & Lampi',
+    desc: '’E penziere ca nun s’hanna scurdà.',
     icon: BookOpen,
   },
   {
     page: 'studio',
-    title: 'Mon atelier',
-    desc: 'Créer des fresques avec mes photos.',
+    title: '’O laboratorio mio',
+    desc: 'Creà affresche cu ’e fote e nu poco ’e fantasia.',
     icon: Palette,
   },
   {
     page: 'gallery',
-    title: 'Mes photos',
-    desc: 'Albums, images et souvenirs.',
+    title: '’E fote mie',
+    desc: 'Album, facce belle e ricorde d’oro.',
     icon: ImageIcon,
   },
   {
     page: 'cv',
-    title: 'Mon CV',
-    desc: 'Présenter mon parcours avec soin.',
+    title: '’O CV mio',
+    desc: 'Fà vedè chi sì e che saje fà, cu stile.',
     icon: Briefcase,
   },
   {
     page: 'assistant',
-    title: 'Mon assistant',
-    desc: 'Un coup de main, à la demande.',
+    title: 'L’aiutante',
+    desc: 'Na mano, quanno te serve, senza fà storie.',
     icon: Sparkles,
   },
 ];
@@ -86,13 +86,13 @@ export function HomePage({
       <section className="grid items-stretch overflow-hidden rounded-2xl border border-line bg-paper lg:grid-cols-[1.1fr_0.9fr]">
         <div className="flex flex-col justify-center bg-gradient-to-br from-[#f4e9e4] via-[#f7f2ea] to-[#e9eee4] p-7 md:p-10">
           <p className="text-xs font-semibold tracking-wide text-sage">
-            Bienvenue dans ton jardin
+            Uè, benvenuta dinto ’o giardino tuo!
           </p>
           <h2 className="text-balance font-display mt-2 text-4xl font-medium italic leading-[1.08] text-ink md:text-5xl">
-            Un espace à ton image.
+            Nu spazio tutto pe’ tte, bella mia.
           </h2>
           <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[#5c5f54]">
-            Pour garder tes recettes, cueillir tes idées, composer tes souvenirs et faire grandir tes projets — en toute discrétion sur ton appareil.
+            Pe’ conservà ’e ricette d’ ’a nonna, raccogliere ’e penziere, mett’ insieme ’e ricorde e fà crescere ’e prugette tuoje — tutto privato, zitto zitto ncopp’ a stu telefono.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <button
@@ -100,7 +100,7 @@ export function HomePage({
               onClick={() => onNavigate('notes')}
               className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-sage px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sage-dark"
             >
-              Noter une fulgurance
+              Scrive nu penziero
               <ArrowUpRight className="h-4 w-4" />
             </button>
             <button
@@ -108,7 +108,7 @@ export function HomePage({
               onClick={() => onNavigate('kitchen')}
               className="inline-flex cursor-pointer items-center whitespace-nowrap rounded-lg border border-sage/30 bg-paper/70 px-4 py-2.5 text-sm font-medium text-sage-dark transition-colors hover:bg-paper"
             >
-              Ouvrir ma cuisine
+              Trase dinto ’a cucina
             </button>
           </div>
         </div>
@@ -116,7 +116,7 @@ export function HomePage({
         <div className="relative min-h-[220px] overflow-hidden bg-rose-soft lg:min-h-full">
           <img
             src={heroGardenImg}
-            alt="Carnet ouvert sur une nappe en lin avec des roses pâles et des feuilles de sauge près d’une fenêtre"
+            alt="Quaderno aperto ncoppa a na tovaglia ’e lino cu rose chiare e foglie ’e salvia vicino ’a fenesta"
             referrerPolicy="no-referrer"
             className="h-full w-full object-cover"
           />
@@ -124,13 +124,13 @@ export function HomePage({
       </section>
 
       {/* Metrics row */}
-      <section className="grid grid-cols-3 gap-3 md:gap-4" aria-label="Résumé de ton univers">
+      <section className="grid grid-cols-3 gap-3 md:gap-4" aria-label="Cunte d’ ’o munno tuo">
         <div className="rounded-xl border border-line bg-paper px-4 py-4 md:px-6 md:py-5">
           <div className="font-display tabular-nums text-3xl font-medium italic text-sage md:text-4xl">
             {recipeCount}
           </div>
           <div className="mt-0.5 text-xs text-muted md:text-sm">
-            recette{recipeCount > 1 ? 's' : ''} conservée{recipeCount > 1 ? 's' : ''}
+            ricett{recipeCount === 1 ? 'a' : 'e'} stipat{recipeCount === 1 ? 'a' : 'e'}
           </div>
         </div>
         <div className="rounded-xl border border-line bg-paper px-4 py-4 md:px-6 md:py-5">
@@ -138,7 +138,7 @@ export function HomePage({
             {noteCount}
           </div>
           <div className="mt-0.5 text-xs text-muted md:text-sm">
-            fulgurance{noteCount > 1 ? 's' : ''} notée{noteCount > 1 ? 's' : ''}
+            penzier{noteCount === 1 ? 'o' : 'e'} scritt{noteCount === 1 ? 'o' : 'e'}
           </div>
         </div>
         <div className="rounded-xl border border-line bg-paper px-4 py-4 md:px-6 md:py-5">
@@ -146,7 +146,7 @@ export function HomePage({
             {photoCount}
           </div>
           <div className="mt-0.5 text-xs text-muted md:text-sm">
-            photo{photoCount > 1 ? 's' : ''} ajoutée{photoCount > 1 ? 's' : ''}
+            fot{photoCount === 1 ? 'a' : 'e'} mis{photoCount === 1 ? 'a' : 'e'}
           </div>
         </div>
       </section>
@@ -155,10 +155,10 @@ export function HomePage({
       <section>
         <div className="mb-4">
           <h2 className="font-display text-3xl font-medium italic text-ink">
-            Explorer mon univers
+            Fatti nu giro pe’ ’o munno mio
           </h2>
           <p className="mt-0.5 text-sm text-muted">
-            Tout ce qui compte, réuni au même endroit.
+            Tutto chillo che cunta, mise ccà bell’ordinato.
           </p>
         </div>
 
@@ -184,14 +184,14 @@ export function HomePage({
       <section className="flex flex-col justify-between gap-4 rounded-xl border border-line bg-paper p-5 sm:flex-row sm:items-center md:p-6">
         <div>
           <h3 className="font-display text-2xl font-medium italic text-ink">
-            Sauvegarde de mes données
+            Salva ’e ccose mie
           </h3>
           <p className="mt-1 text-sm text-muted">
-            {usingIndexedDB ? 'Stockage local IndexedDB' : 'Stockage local du navigateur'}
+            {usingIndexedDB ? 'Stipato locale IndexedDB' : 'Stipato dinto ’o browser'}
             {' · '}
             {lastBackup
-              ? `Dernière sauvegarde exportée le ${lastBackup}.`
-              : 'Tes contenus restent privés sur cet appareil. Pense à exporter une sauvegarde.'}
+              ? `Urtemo salvataggio fatto ’o ${lastBackup}.`
+              : 'Sta robba resta sulamente ncopp’ a stu telefono. Arricuordate ’e salvà ogni tanto, ja’!'}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -201,7 +201,7 @@ export function HomePage({
             className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-sage-soft px-4 py-2 text-sm font-semibold text-sage-dark transition-colors hover:bg-sage/20"
           >
             <Download className="h-4 w-4" />
-            Exporter
+            Esporta
           </button>
           <button
             type="button"
@@ -209,7 +209,7 @@ export function HomePage({
             className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-transparent px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-linen"
           >
             <Upload className="h-4 w-4" />
-            Importer
+            Importa
           </button>
           <input
             ref={importInputRef}

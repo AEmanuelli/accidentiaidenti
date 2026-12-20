@@ -1,0 +1,6 @@
+{
+  "name": "Son univers",
+  "description": "Un espace personnel et privé pour garder ses recettes, ses fulgurances, ses photos, ses fresques et son CV — prêt pour GitHub Pages.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

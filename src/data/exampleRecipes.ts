@@ -42,7 +42,7 @@ export const EXAMPLE_RECIPES: Recipe[] = [
       '15 g ’e aceto balsamico tradizionale ’e Modena vecchiarello ’e 100 anni',
       '2 g ’e lecitina ’e soia biologica pe’ la spuma molecolare',
       '1 l ’e azoto liquido alimentare (maneggia cu ’e guanti spessi!)',
-      '6 foglie ’e vasenicola napulitana crisciuta ncoppa ’o Vesuvio',
+      '6 foglie ’e vasenicola crisciuta ncoppa ’o Vesuvio',
       '4 fiocchi ’e sale nero d’ ’e Hawaii',
       '2 foglie d’oro zecchino 24 carati',
     ].join('\n'),

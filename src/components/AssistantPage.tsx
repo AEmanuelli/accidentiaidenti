@@ -1,11 +1,52 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, Briefcase, ChefHat, Copy, Palette, Send } from 'lucide-react';
-import type { CVData } from '../types';
+import {
+  BookOpen,
+  Briefcase,
+  ChefHat,
+  Copy,
+  Dices,
+  Heart,
+  Landmark,
+  Moon,
+  Music,
+  Palette,
+  PartyPopper,
+  PawPrint,
+  RotateCw,
+  Send,
+  Sparkles,
+  Sun,
+} from 'lucide-react';
+import {
+  matchAssistantCommand,
+  unlockAudio,
+  type AssistantEffectType,
+} from '../lib/assistantCommands';
+import type { CVData, PageId } from '../types';
 
 interface AssistantPageProps {
   cv: CVData;
+  nightMode: boolean;
+  onRunEffect: (effect: AssistantEffectType) => void;
+  onNavigate: (page: PageId) => void;
+  onSwitchToItalian: () => void;
   onToast: (msg: string) => void;
 }
+
+const QUICK_COMMANDS: Array<{
+  label: string;
+  prompt: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { label: 'Fà festa', prompt: 'Fà festa!', icon: PartyPopper },
+  { label: '’E cane', prompt: 'Pioggia ’e cane!', icon: PawPrint },
+  { label: 'Complimento', prompt: 'Famme nu complimento', icon: Heart },
+  { label: 'Sottosopra', prompt: 'Gira sottosopra!', icon: RotateCw },
+  { label: 'Balla!', prompt: 'Balla disco!', icon: Sparkles },
+  { label: 'Canta', prompt: 'Canta na canzone', icon: Music },
+  { label: 'Dado', prompt: 'Mena ’o dado', icon: Dices },
+  { label: 'Ufficio IT', prompt: 'Portame ô sito italiano', icon: Landmark },
+];
 
 const TEMPLATES: Array<{
   title: string;
@@ -65,7 +106,14 @@ interface ChatMessage {
   text: string;
 }
 
-export function AssistantPage({ cv, onToast }: AssistantPageProps) {
+export function AssistantPage({
+  cv,
+  nightMode,
+  onRunEffect,
+  onNavigate,
+  onSwitchToItalian,
+  onToast,
+}: AssistantPageProps) {
   const [text, setText] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isThinking, setIsThinking] = useState(false);
@@ -99,12 +147,17 @@ export function AssistantPage({ cv, onToast }: AssistantPageProps) {
     });
   };
 
-  const askAssistant = () => {
+  const askAssistant = (overridePrompt?: string) => {
     if (isThinking) return;
-    const trimmed = text.trim();
+    const raw = overridePrompt !== undefined ? overridePrompt : text;
+    const trimmed = raw.trim();
     if (!trimmed) {
       onToast('Scrive primma coccosa da chiedere!');
       return;
+    }
+
+    if (overridePrompt !== undefined) {
+      setText(trimmed);
     }
 
     const userMsg: ChatMessage = {
@@ -114,6 +167,35 @@ export function AssistantPage({ cv, onToast }: AssistantPageProps) {
     };
     setMessages((prev) => [...prev, userMsg]);
     setIsThinking(true);
+
+    const matched = matchAssistantCommand(trimmed);
+
+    if (matched) {
+      if (matched.effect === 'music' || matched.effect === 'disco') {
+        unlockAudio(matched.effect === 'music');
+      }
+      const quickDelay = 650 + Math.floor(Math.random() * 400);
+      timerRef.current = window.setTimeout(() => {
+        timerRef.current = null;
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: Date.now() + 1,
+            role: 'assistant',
+            text: matched.reply,
+          },
+        ]);
+        setIsThinking(false);
+        if (matched.effect) onRunEffect(matched.effect);
+        if (matched.switchToItalian) {
+          window.setTimeout(() => onSwitchToItalian(), 650);
+        } else if (matched.navigateTo) {
+          const target = matched.navigateTo;
+          window.setTimeout(() => onNavigate(target), 650);
+        }
+      }, quickDelay);
+      return;
+    }
 
     const delayMs = 2000 + Math.floor(Math.random() * 10001); // 2s to 12s
     let nextIdx = Math.floor(Math.random() * LAZY_REPLIES.length);
@@ -207,6 +289,40 @@ export function AssistantPage({ cv, onToast }: AssistantPageProps) {
           ))}
         </div>
 
+        {/* Playful real commands */}
+        <div className="space-y-2 rounded-xl border border-line bg-linen/50 p-4">
+          <p className="text-xs font-semibold text-sage">
+            Qualche idea:
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {QUICK_COMMANDS.map(({ label, prompt, icon: Icon }) => (
+              <button
+                key={label}
+                type="button"
+                disabled={isThinking}
+                onClick={() => askAssistant(prompt)}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-sage/50 hover:bg-sage-soft hover:text-sage-dark disabled:opacity-50"
+              >
+                <Icon className="h-3.5 w-3.5 text-rose" />
+                {label}
+              </button>
+            ))}
+            <button
+              type="button"
+              disabled={isThinking}
+              onClick={() => askAssistant(nightMode ? 'Appiccia ’a luce!' : 'Miette ’a notte!')}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-sage/50 hover:bg-sage-soft hover:text-sage-dark disabled:opacity-50"
+            >
+              {nightMode ? (
+                <Sun className="h-3.5 w-3.5 text-rose" />
+              ) : (
+                <Moon className="h-3.5 w-3.5 text-rose" />
+              )}
+              {nightMode ? 'Luce' : 'Notte'}
+            </button>
+          </div>
+        </div>
+
         <div>
           <label htmlFor="assistantText" className="mb-1.5 block text-xs font-semibold text-muted">
             ’A richiesta toja
@@ -214,10 +330,16 @@ export function AssistantPage({ cv, onToast }: AssistantPageProps) {
           <textarea
             ref={textareaRef}
             id="assistantText"
-            rows={6}
+            rows={5}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Scrive che te serve..."
+            onKeyDown={(e) => {
+              if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                e.preventDefault();
+                askAssistant();
+              }
+            }}
+            placeholder="Scrive che te serve (o «fà festa», «gira», «notte», «canta», «dado»…)"
             className="w-full resize-y rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm leading-relaxed text-ink outline-none focus:border-sage"
           />
         </div>
@@ -226,7 +348,7 @@ export function AssistantPage({ cv, onToast }: AssistantPageProps) {
           <button
             type="button"
             disabled={isThinking}
-            onClick={askAssistant}
+            onClick={() => askAssistant()}
             className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-sage px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sage-dark disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Send className="h-4 w-4" />

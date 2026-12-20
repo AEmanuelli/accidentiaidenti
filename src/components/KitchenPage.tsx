@@ -846,7 +846,7 @@ export function KitchenPage({
           )}
 
           <p className="rounded-lg bg-sand px-4 py-3 text-xs leading-relaxed text-sand-ink">
-            ’O cunto aggiusta ’e proporzioni (virgola o punto vanno buono). E po’ fallo sempe pure a uocchio, comme se fà a Napule!
+            ’O cunto aggiusta ’e proporzioni (virgola o punto vanno buono). E po’ fallo sempe pure a uocchio!
           </p>
         </div>
       </div>

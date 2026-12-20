@@ -80,3 +80,80 @@ h1, h2, h3, .font-display {
     margin: 0 !important;
   }
 }
+
+/* Assistant live effects */
+body {
+  overflow-x: clip;
+}
+
+.app-stage {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+  transform-origin: center center;
+}
+
+.app-night {
+  filter: brightness(0.76) contrast(1.06) sepia(0.24) hue-rotate(-8deg);
+}
+
+.app-flipped {
+  transform: rotate(180deg);
+}
+
+@keyframes discoHue {
+  0% { filter: hue-rotate(0deg) saturate(1.25); }
+  25% { filter: hue-rotate(90deg) saturate(1.35); }
+  50% { filter: hue-rotate(180deg) saturate(1.4); }
+  75% { filter: hue-rotate(270deg) saturate(1.35); }
+  100% { filter: hue-rotate(360deg) saturate(1.25); }
+}
+
+@keyframes discoBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-4px) rotate(-0.5deg); }
+  75% { transform: translateY(3px) rotate(0.5deg); }
+}
+
+.app-disco {
+  animation: discoHue 1.8s linear infinite, discoBounce 0.55s ease-in-out infinite;
+}
+
+@keyframes floatUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.7) rotate(-8deg);
+  }
+  12% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift-x, 20px), -105vh, 0) scale(1.08) rotate(var(--spin, 18deg));
+  }
+}
+
+.assistant-float {
+  animation: floatUp var(--dur, 4s) ease-out forwards;
+}
+
+@keyframes stampSlam {
+  0% {
+    opacity: 0;
+    transform: scale(2.2) rotate(-18deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-10deg);
+  }
+}
+
+.animate-stamp-slam {
+  animation: stampSlam 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+

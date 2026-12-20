@@ -22,51 +22,44 @@ interface DogPhoto {
   src: string;
   caption: string;
   alt: string;
-  objectPosition?: string;
 }
 
 const DOG_PHOTOS: DogPhoto[] = [
   {
     id: 'together-window',
-    src: './assets/aistudio/IMG_9381_2a709d1b.jpeg',
+    src: './assets/dogs/together_window.jpg',
     caption: 'Pomeriggio nzieme vicino ’a fenesta',
     alt: '’E duje cane stann’ appaciate ncopp’ ’o tappeto russo vicino ’a fenesta',
-    objectPosition: 'object-[center_68%]',
   },
   {
     id: 'puppy-plush',
-    src: './assets/aistudio/IMG_0028_0587499c.jpeg',
+    src: './assets/dogs/puppy_plush.jpg',
     caption: 'Cu ’o pupazzo suo sotto ’o tavulo',
     alt: '’O cucciolo maculato appoggia ’o muso ncopp’ a nu pupazzo grigio',
-    objectPosition: 'object-[center_60%]',
   },
   {
     id: 'puppy-bed',
-    src: './assets/aistudio/IMG_9341_f8b887f9.jpeg',
+    src: './assets/dogs/puppy_bed.jpg',
     caption: '’A panza all’aria ncopp’ ’o lietto',
     alt: '’O cucciolo maculato dorme cu ’a panza all’aria ncopp’ ’o piumone rosa',
-    objectPosition: 'object-center',
   },
   {
     id: 'golden-rug',
-    src: './assets/aistudio/A327CF12-8A47-4804-8E38-F285A1690C84_de263457.jpeg',
+    src: './assets/dogs/golden_rug.jpg',
     caption: 'Riposo ’e lusso ncopp’ ’o tappeto',
     alt: '’O cane biondo ricciuto se riposa cu ’a lengua fora ncopp’ ’o tappeto',
-    objectPosition: 'object-center',
   },
   {
     id: 'golden-snow',
-    src: './assets/aistudio/FullSizeRender_6cf5cc6b.jpeg',
+    src: './assets/dogs/golden_snow.jpg',
     caption: 'Passeggiata sotto ’a neve',
     alt: '’O cane biondo cammina ncopp’ ’a neve cu ’e fiocche ncopp’ ’o muso',
-    objectPosition: 'object-center',
   },
   {
     id: 'golden-garden',
-    src: './assets/aistudio/IMG_5065_c78322ef.jpeg',
+    src: './assets/dogs/golden_garden.jpg',
     caption: 'Felice dinto ’o giardino',
     alt: '’O cane biondo ride contento mmiez’ ’o verde dinto ’o giardino',
-    objectPosition: 'object-center',
   },
 ];
 
@@ -152,10 +145,10 @@ export function HomePage({
       <section className="grid items-stretch overflow-hidden rounded-2xl border border-line bg-paper lg:grid-cols-[1.1fr_0.9fr]">
         <div className="flex flex-col justify-center bg-gradient-to-br from-[#f4e9e4] via-[#f7f2ea] to-[#e9eee4] p-7 md:p-10">
           <p className="text-xs font-semibold tracking-wide text-sage">
-            Uè, benvenuta dinto ’o giardino tuo!
+            Uè, bella Mamma mia!
           </p>
           <h2 className="text-balance font-display mt-2 text-4xl font-medium italic leading-[1.08] text-ink md:text-5xl">
-            Nu spazio tutto pe’ tte, bella Mamma mia.
+            Oggi è ’a festa toja!
           </h2>
           <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[#5c5f54]">
             Pe’ conservà ’e ricette d’ ’a nonna, raccogliere ’e penziere, mett’ insieme ’e ricorde e fà crescere ’e prugette tuoje — tutto privato, zitto zitto ncopp’ a stu telefono.
@@ -271,12 +264,12 @@ export function HomePage({
               onClick={() => setSelectedDog(dog)}
               className="group cursor-pointer overflow-hidden rounded-xl border border-line bg-paper text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-sage/40"
             >
-              <div className="aspect-[4/5] w-full overflow-hidden bg-linen">
+              <div className="aspect-square w-full overflow-hidden bg-linen">
                 <img
                   src={dog.src}
                   alt={dog.alt}
                   loading="lazy"
-                  className={`h-full w-full object-cover ${dog.objectPosition ?? 'object-center'} transition-transform duration-300 group-hover:scale-105`}
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
               <div className="px-3.5 py-2.5">

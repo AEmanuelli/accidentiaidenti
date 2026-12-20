@@ -15,10 +15,12 @@ import {
   Sparkles,
   WifiOff,
 } from 'lucide-react';
+import { AssistantEffectsOverlay, type ActiveBurst } from './components/AssistantEffectsOverlay';
 import { AssistantPage } from './components/AssistantPage';
-import { CVPage } from './components/CVPage';
+import { CVPage, DEFAULT_CV_NAME } from './components/CVPage';
 import { GalleryPage } from './components/GalleryPage';
 import { HomePage } from './components/HomePage';
+import { ItalianSite } from './components/ItalianSite';
 import { KitchenPage } from './components/KitchenPage';
 import { ConfirmModal } from './components/Modal';
 import { NotesPage } from './components/NotesPage';
@@ -26,6 +28,12 @@ import { PWAInstallButton } from './components/PWAInstallButton';
 import { StudioPage } from './components/StudioPage';
 import { Toast } from './components/Toast';
 import { useOnlineStatus } from './hooks/usePWAInstall';
+import {
+  playCheerfulMelody,
+  playSeptemberTrack,
+  stopSeptemberTrack,
+  type AssistantEffectType,
+} from './lib/assistantCommands';
 import {
   deleteCVVersionCloud,
   deleteNoteCloud,
@@ -78,12 +86,16 @@ function hasAnyCVContent(cv: CVData): boolean {
   return Object.values(cv).some((v) => typeof v === 'string' && v.trim().length > 0);
 }
 
+function withDefaultCVName(cv: CVData): CVData {
+  return cv.cvName?.trim() ? cv : { ...cv, cvName: DEFAULT_CV_NAME };
+}
+
 export default function App() {
   const [activePage, setActivePage] = useState<PageId>('home');
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
   const [photos, setPhotos] = useState<GalleryPhoto[]>([]);
-  const [cv, setCV] = useState<CVData>({});
+  const [cv, setCV] = useState<CVData>({ cvName: DEFAULT_CV_NAME });
   const [cvVersions, setCVVersions] = useState<CVVersion[]>([]);
   const [lastBackup, setLastBackup] = useState<string | null>(null);
   const [usingIndexedDB, setUsingIndexedDB] = useState(true);
@@ -100,6 +112,21 @@ export default function App() {
   const [cloudSynced, setCloudSynced] = useState(false);
   const [cloudBusy, setCloudBusy] = useState(false);
 
+  // Default site is always the Neapolitan app; 'it' opens the completely different Italian site
+  const [siteMode, setSiteMode] = useState<'nap' | 'it'>('nap');
+
+  // Real visual effects triggered by the Assistant
+  const [burst, setBurst] = useState<ActiveBurst | null>(null);
+  const [nightMode, setNightMode] = useState(false);
+  const [flipped, setFlipped] = useState(false);
+  const [flipOriginY, setFlipOriginY] = useState<number | null>(null);
+  const [disco, setDisco] = useState(false);
+  const [musicPlaying, setMusicPlaying] = useState(false);
+
+  const burstSeqRef = useRef(0);
+  const flipTimerRef = useRef<number | null>(null);
+  const discoTimerRef = useRef<number | null>(null);
+  const musicTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const cvDebounceRef = useRef<number | null>(null);
   const studioSeqRef = useRef(0);
@@ -145,7 +172,7 @@ export default function App() {
       setRecipes(loaded.recipes);
       setNotes(loaded.notes);
       setPhotos(loaded.photos);
-      setCV(loaded.cv);
+      setCV(withDefaultCVName(loaded.cv));
       setCVVersions(loaded.cvVersions);
       setLastBackup(loaded.lastBackup);
       setUsingIndexedDB(loaded.usingIndexedDB);
@@ -154,7 +181,79 @@ export default function App() {
       active = false;
       if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
       if (cvDebounceRef.current !== null) window.clearTimeout(cvDebounceRef.current);
+      if (flipTimerRef.current !== null) window.clearTimeout(flipTimerRef.current);
+      if (discoTimerRef.current !== null) window.clearTimeout(discoTimerRef.current);
+      if (musicTimerRef.current !== null) window.clearTimeout(musicTimerRef.current);
+      stopSeptemberTrack();
     };
+  }, []);
+
+  const handleRunAssistantEffect = useCallback((effect: AssistantEffectType) => {
+    if (effect === 'reset') {
+      setNightMode(false);
+      setFlipped(false);
+      setFlipOriginY(null);
+      setDisco(false);
+      setMusicPlaying(false);
+      setBurst(null);
+      stopSeptemberTrack();
+      if (flipTimerRef.current !== null) window.clearTimeout(flipTimerRef.current);
+      if (discoTimerRef.current !== null) window.clearTimeout(discoTimerRef.current);
+      if (musicTimerRef.current !== null) window.clearTimeout(musicTimerRef.current);
+      return;
+    }
+
+    if (effect === 'night') {
+      setNightMode(true);
+      return;
+    }
+
+    if (effect === 'light') {
+      setNightMode(false);
+      return;
+    }
+
+    if (effect === 'flip') {
+      const originY = Math.round(window.scrollY + window.innerHeight / 2);
+      setFlipOriginY(originY);
+      setFlipped(true);
+      if (flipTimerRef.current !== null) window.clearTimeout(flipTimerRef.current);
+      flipTimerRef.current = window.setTimeout(() => {
+        setFlipped(false);
+        setFlipOriginY(null);
+        flipTimerRef.current = null;
+      }, 5000);
+      return;
+    }
+
+    if (effect === 'disco') {
+      setDisco(true);
+      burstSeqRef.current += 1;
+      setBurst({ id: burstSeqRef.current, kind: 'confetti' });
+      playCheerfulMelody('disco');
+      if (discoTimerRef.current !== null) window.clearTimeout(discoTimerRef.current);
+      discoTimerRef.current = window.setTimeout(() => {
+        setDisco(false);
+        discoTimerRef.current = null;
+      }, 5200);
+      return;
+    }
+
+    if (effect === 'music') {
+      if (musicTimerRef.current !== null) window.clearTimeout(musicTimerRef.current);
+      musicTimerRef.current = window.setTimeout(() => {
+        burstSeqRef.current += 1;
+        setBurst({ id: burstSeqRef.current, kind: 'music' });
+        setMusicPlaying(true);
+        playSeptemberTrack(() => setMusicPlaying(false));
+        musicTimerRef.current = null;
+      }, 700);
+      return;
+    }
+
+    // confetti | dogs | hearts
+    burstSeqRef.current += 1;
+    setBurst({ id: burstSeqRef.current, kind: effect });
   }, []);
 
   // 2. Listen to Google Auth and sync permanent cloud data
@@ -206,7 +305,7 @@ export default function App() {
           setRecipes(local.recipes);
           setNotes(local.notes);
           setPhotos(local.photos);
-          setCV(local.cv);
+          setCV(withDefaultCVName(local.cv));
           setCVVersions(local.cvVersions);
           setLastBackup(local.lastBackup);
           setCloudSynced(true);
@@ -218,7 +317,7 @@ export default function App() {
           setRecipes(cloud.recipes);
           setNotes(cloud.notes);
           setPhotos(cloud.photos);
-          setCV(cloud.cv);
+          setCV(withDefaultCVName(cloud.cv));
           setCVVersions(cloud.cvVersions);
           setLastBackup(cloud.lastBackup);
           setCloudSynced(true);
@@ -266,6 +365,16 @@ export default function App() {
   const navigate = useCallback((page: PageId) => {
     setActivePage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const switchToItalianSite = useCallback(() => {
+    if (musicTimerRef.current !== null) {
+      window.clearTimeout(musicTimerRef.current);
+      musicTimerRef.current = null;
+    }
+    stopSeptemberTrack();
+    setMusicPlaying(false);
+    setSiteMode('it');
   }, []);
 
   // Recipes
@@ -445,15 +554,16 @@ export default function App() {
       window.clearTimeout(cvDebounceRef.current);
       cvDebounceRef.current = null;
     }
-    setCV({});
+    const resetData: CVData = { cvName: DEFAULT_CV_NAME };
+    setCV(resetData);
     if (user && cloudSynced && cvDocExistsRef.current) {
       try {
-        await saveCVCloud(user.uid, {}, true);
+        await saveCVCloud(user.uid, resetData, true);
       } catch {
         showToast('Nun aggio potuto pulì ’o CV ncopp’ ’o cloud.');
       }
     }
-    await persistValue('cv', {});
+    await persistValue('cv', resetData);
   };
 
   // CV Versions (old & new archive)
@@ -612,7 +722,7 @@ export default function App() {
     setRecipes(data.recipes);
     setNotes(data.notes);
     setPhotos(data.photos);
-    setCV(data.cv);
+    setCV(withDefaultCVName(data.cv));
     setCVVersions(data.cvVersions);
     await Promise.all([
       persistValue('recipes', data.recipes),
@@ -624,8 +734,40 @@ export default function App() {
     showToast('Tutto rimesso a posto, bell’e buono!');
   };
 
+  if (siteMode === 'it') {
+    return (
+      <>
+        <ItalianSite
+          onBackToMain={() => {
+            setSiteMode('nap');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onToast={showToast}
+        />
+        <Toast message={toastMsg} />
+      </>
+    );
+  }
+
+  const stageClasses = [
+    'app-stage grid min-h-screen grid-cols-1 lg:grid-cols-[248px_1fr]',
+    nightMode ? 'app-night' : '',
+    flipped ? 'app-flipped' : '',
+    disco ? 'app-disco' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <div className="grid min-h-screen grid-cols-1 lg:grid-cols-[248px_1fr]">
+    <>
+      <div
+        className={stageClasses}
+        style={
+          flipped && flipOriginY !== null
+            ? { transformOrigin: `50% ${flipOriginY}px`, transform: 'rotate(180deg)' }
+            : undefined
+        }
+      >
       {/* Sidebar / Mobile navigation */}
       <aside className="no-print border-b border-line bg-sidebar px-3 py-3 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-b-0 lg:border-r lg:px-4 lg:py-7">
         <div className="flex items-center justify-between gap-2 px-1 pb-2.5 lg:block lg:px-3 lg:pb-6">
@@ -748,9 +890,31 @@ export default function App() {
           <p className="whitespace-nowrap text-xs font-semibold tracking-wide text-sage">
             ’O spazio mio personale
           </p>
-          <p className="whitespace-nowrap text-xs capitalize text-muted sm:text-sm">
-            {todayLabel}
-          </p>
+          <div className="flex items-center gap-3">
+            <p className="hidden whitespace-nowrap text-xs capitalize text-muted sm:block sm:text-sm">
+              {todayLabel}
+            </p>
+            <div
+              role="group"
+              aria-label="Versione sito"
+              className="inline-flex overflow-hidden rounded-lg border border-line bg-paper text-[11px] font-bold"
+            >
+              <button
+                type="button"
+                aria-current="true"
+                className="cursor-default bg-sage px-2.5 py-1 text-white"
+              >
+                NAP
+              </button>
+              <button
+                type="button"
+                onClick={switchToItalianSite}
+                className="cursor-pointer px-2.5 py-1 text-muted transition-colors hover:bg-linen hover:text-ink"
+              >
+                IT
+              </button>
+            </div>
+          </div>
         </header>
 
         {activePage === 'home' && (
@@ -821,7 +985,16 @@ export default function App() {
           />
         )}
 
-        {activePage === 'assistant' && <AssistantPage cv={cv} onToast={showToast} />}
+        {activePage === 'assistant' && (
+          <AssistantPage
+            cv={cv}
+            nightMode={nightMode}
+            onRunEffect={handleRunAssistantEffect}
+            onNavigate={navigate}
+            onSwitchToItalian={switchToItalianSite}
+            onToast={showToast}
+          />
+        )}
       </main>
 
       {!isOnline && (
@@ -844,7 +1017,20 @@ export default function App() {
         onConfirm={confirmImport}
       />
 
+      </div>
+
+      {(nightMode || flipped || disco || musicPlaying) && (
+        <button
+          type="button"
+          onClick={() => handleRunAssistantEffect('reset')}
+          className="no-print fixed bottom-5 right-5 z-[80] cursor-pointer rounded-xl border border-line bg-paper px-4 py-2 text-xs font-semibold text-ink shadow-lg transition-colors hover:bg-sage-soft hover:text-sage-dark"
+        >
+          {musicPlaying && !nightMode && !flipped && !disco ? 'Ferma musica' : 'Torna normale'}
+        </button>
+      )}
+
+      <AssistantEffectsOverlay burst={burst} />
       <Toast message={toastMsg} />
-    </div>
+    </>
   );
 }

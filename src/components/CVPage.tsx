@@ -29,6 +29,8 @@ interface CVPageProps {
   onToast: (msg: string) => void;
 }
 
+export const DEFAULT_CV_NAME = 'Alexandra Di Leo';
+
 const FIELDS: Array<{
   key: keyof CVData;
   label: string;
@@ -36,7 +38,7 @@ const FIELDS: Array<{
   multiline?: boolean;
   rows?: number;
 }> = [
-  { key: 'cvName', label: 'Nomme e cognomme', placeholder: 'Nomme COGNOMME' },
+  { key: 'cvName', label: 'Nomme e cognomme', placeholder: DEFAULT_CV_NAME },
   {
     key: 'cvTitle',
     label: 'Che mestiere faje',
@@ -81,7 +83,7 @@ const QUICK_ADD_SECTIONS: Array<{ key: keyof CVData; label: string; placeholder:
   {
     key: 'cvExperience',
     label: 'Addò aggio faticato',
-    placeholder: 'Es. Ristorante Bella Napoli — Responsabile (2024–2026)',
+    placeholder: 'Es. Ristorante Da Mario — Responsabile (2024–2026)',
   },
   {
     key: 'cvEducation',
@@ -105,10 +107,10 @@ const QUICK_ADD_SECTIONS: Array<{ key: keyof CVData; label: string; placeholder:
   },
 ];
 
-const NEAPOLITAN_SAMPLE_CV: CVData = {
-  cvName: 'Mamma Bella NAPULITANA',
+const SAMPLE_CV: CVData = {
+  cvName: DEFAULT_CV_NAME,
   cvTitle: '’A Regina d’ ’a Casa e Maestra ’e Vita',
-  cvContact: 'Napule · Telefono sempe appicciato · mamma@esempio.it',
+  cvContact: 'Telefono sempe appicciato · mamma@esempio.it',
   cvProfile:
     'Donna d’ ’o core gruosso, precisa comme nu rrologio svizzero e paziente comme na santa. Risolvo ’e guaje primma ca arrivano e tenco tutta ’a famiglia ’n riga cu nu sulo sguardo.',
   cvExperience: [
@@ -120,17 +122,17 @@ const NEAPOLITAN_SAMPLE_CV: CVData = {
     'Diploma ’e Cucina d’ ’a Nonna cu lode e abbraccio',
   ].join('\n'),
   cvSkills: [
-    'Napulitano doc, italiano perfetto e francese cu stile',
+    'Italiano perfetto e francese cu stile',
     'Trova ’e ccose perdute dinto a dduje seconde',
     'Organizzazzione impeccabile, cuore d’oro e mani fatate',
   ].join('\n'),
 };
 
-function formatNeapolitanCVText(cv: CVData): string {
+function formatCVText(cv: CVData): string {
   return [
     '’O CURRICULUM D’ ’A SIGNORA',
     '==========================',
-    cv.cvName?.trim() || 'Nomme COGNOMME',
+    cv.cvName?.trim() || DEFAULT_CV_NAME,
     cv.cvTitle?.trim() || 'Che mestiere faje',
     cv.cvContact?.trim() || 'Comme te chiammano',
     '',
@@ -146,7 +148,7 @@ function formatNeapolitanCVText(cv: CVData): string {
     'CHE SACCIO FÀ BUONO',
     cv.cvSkills?.trim() || 'Manco ancora scritto',
     '',
-    '— Scritto a Napule cu ’o core · Accidenti ai denti',
+    '— Scritto cu ’o core · Accidenti ai denti',
   ].join('\n');
 }
 
@@ -327,7 +329,7 @@ export function CVPage({
       onToast('’O CV ’e mò sta ancora vacante!');
       return;
     }
-    const rawText = formatNeapolitanCVText(cv).slice(0, LIMITS.RAW_CV_MAX);
+    const rawText = formatCVText(cv).slice(0, LIMITS.RAW_CV_MAX);
 
     const label =
       importLabel.trim() ||
@@ -374,7 +376,7 @@ export function CVPage({
 
   const handleMergeVersion = async (v: CVVersion) => {
     const next: CVData = {
-      cvName: cv.cvName?.trim() || v.cvName || '',
+      cvName: cv.cvName?.trim() || v.cvName || DEFAULT_CV_NAME,
       cvTitle: cv.cvTitle?.trim() || v.cvTitle || '',
       cvContact: appendUniqueLines(cv.cvContact, v.cvContact),
       cvProfile: appendUniqueLines(cv.cvProfile, v.cvProfile),
@@ -411,15 +413,15 @@ export function CVPage({
   };
 
   const applySampleCV = async () => {
-    onChangeCV(NEAPOLITAN_SAMPLE_CV);
-    if (await onSaveCV(NEAPOLITAN_SAMPLE_CV)) {
-      onToast('CV napulitano pronto pe’ stampà!');
+    onChangeCV(SAMPLE_CV);
+    if (await onSaveCV(SAMPLE_CV)) {
+      onToast('CV pronto pe’ stampà!');
     }
   };
 
   const handlePrintPDF = () => {
     const prevTitle = document.title;
-    document.title = 'CV-napulitano';
+    document.title = 'CV-Alexandra-Di-Leo';
     const restore = () => {
       document.title = prevTitle;
       window.removeEventListener('afterprint', restore);
@@ -430,17 +432,17 @@ export function CVPage({
   };
 
   const handleDownloadTxt = () => {
-    const content = formatNeapolitanCVText(cv);
+    const content = formatCVText(cv);
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'cv-napulitano.txt';
+    a.download = 'cv-alexandra-di-leo.txt';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    onToast('CV napulitano scaricato!');
+    onToast('CV scaricato!');
   };
 
   const selectedQuickMeta =
@@ -452,7 +454,7 @@ export function CVPage({
         <p className="text-xs font-semibold tracking-wide text-sage">’A storia mia</p>
         <h2 className="font-display text-4xl font-medium italic text-ink">’O CV mio</h2>
         <p className="text-sm text-muted">
-          Careca ’e CV viecchie e nuove (pure in PDF!), unisce ’e dati e stampa nu bellu CV napulitano.
+          Careca ’e CV viecchie e nuove (pure in PDF!), unisce ’e dati e stampa nu bellu CV.
         </p>
       </div>
 
@@ -680,7 +682,7 @@ export function CVPage({
               className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-sage-soft px-3 py-1.5 text-xs font-semibold text-sage-dark hover:bg-sage/20"
             >
               <Sparkles className="h-3.5 w-3.5" />
-              Esempio napulitano
+              Esempio
             </button>
           </div>
 
@@ -781,11 +783,11 @@ export function CVPage({
           </div>
         </div>
 
-        {/* Anteprima in diretta & esportazione in napulitano */}
+        {/* Anteprima in diretta & esportazione */}
         <div className="rounded-xl border border-line bg-paper p-5 md:p-6 print-cv-sheet">
           <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-display text-2xl font-medium italic text-ink">
-              Comme esce (in napulitano)
+              Comme esce
             </h3>
             <div className="flex flex-wrap gap-2">
               <button
@@ -814,7 +816,7 @@ export function CVPage({
                   ’O CURRICULUM D’ ’A SIGNORA
                 </p>
                 <div className="font-display text-3xl font-medium italic leading-tight text-ink md:text-4xl">
-                  {cv.cvName?.trim() || 'Nomme COGNOMME'}
+                  {cv.cvName?.trim() || DEFAULT_CV_NAME}
                 </div>
                 <div className="mt-0.5 text-sm font-semibold text-sage">
                   {cv.cvTitle?.trim() || 'Che mestiere faje'}
@@ -839,7 +841,7 @@ export function CVPage({
             <CVSection title="CHE SACCIO FÀ BUONO" value={cv.cvSkills} />
 
             <footer className="mt-auto border-t border-line/70 pt-3 text-[11px] italic text-muted">
-              Scritto a Napule cu ’o core · Accidenti ai denti
+              Scritto cu ’o core · Accidenti ai denti
             </footer>
           </div>
         </div>
@@ -847,7 +849,7 @@ export function CVPage({
 
       <ConfirmModal
         open={confirmSample}
-        title="Mett’ ’o CV d’esempio napulitano?"
+        title="Mett’ ’o CV d’esempio?"
         message="Chillo ca sta mò dinto ’o CV se cagna (si vuò, stipalo primma dinto ll’archivio)."
         confirmLabel="Miette esempio"
         onCancel={() => setConfirmSample(false)}

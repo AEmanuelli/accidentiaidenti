@@ -1,6 +1,6 @@
 # Accidenti ai denti
 
-N’applicazzione personale in dialetto napulitano, leggera, privata e pronta pe’ essere misa gratis ncoppa a **GitHub Pages**.
+N’applicazzione personale, leggera, privata e pronta pe’ essere misa gratis ncoppa a **GitHub Pages**.
 
 ## Che ce stà ccà dinto
 - **’A cucina mia**: ’o libbro d’ ’e bontà cu ricette complete (miette, cagna, cerca, filtra pe’ categoria, fote leggere) e ’o cunvertitore pe’ fà ’e cunte pe’ tutti (accetta `,` e `.`).

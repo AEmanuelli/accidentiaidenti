@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
   ArrowUpRight,
@@ -15,6 +15,60 @@ import {
 } from 'lucide-react';
 import heroGardenImg from '../assets/images/hero_garden_notebook_1797789121650.jpg';
 import type { PageId } from '../types';
+import { Modal } from './Modal';
+
+interface DogPhoto {
+  id: string;
+  src: string;
+  caption: string;
+  alt: string;
+  objectPosition?: string;
+}
+
+const DOG_PHOTOS: DogPhoto[] = [
+  {
+    id: 'together-window',
+    src: './assets/aistudio/IMG_9381_2a709d1b.jpeg',
+    caption: 'Pomeriggio nzieme vicino ’a fenesta',
+    alt: '’E duje cane stann’ appaciate ncopp’ ’o tappeto russo vicino ’a fenesta',
+    objectPosition: 'object-[center_68%]',
+  },
+  {
+    id: 'puppy-plush',
+    src: './assets/aistudio/IMG_0028_0587499c.jpeg',
+    caption: 'Cu ’o pupazzo suo sotto ’o tavulo',
+    alt: '’O cucciolo maculato appoggia ’o muso ncopp’ a nu pupazzo grigio',
+    objectPosition: 'object-[center_60%]',
+  },
+  {
+    id: 'puppy-bed',
+    src: './assets/aistudio/IMG_9341_f8b887f9.jpeg',
+    caption: '’A panza all’aria ncopp’ ’o lietto',
+    alt: '’O cucciolo maculato dorme cu ’a panza all’aria ncopp’ ’o piumone rosa',
+    objectPosition: 'object-center',
+  },
+  {
+    id: 'golden-rug',
+    src: './assets/aistudio/A327CF12-8A47-4804-8E38-F285A1690C84_de263457.jpeg',
+    caption: 'Riposo ’e lusso ncopp’ ’o tappeto',
+    alt: '’O cane biondo ricciuto se riposa cu ’a lengua fora ncopp’ ’o tappeto',
+    objectPosition: 'object-center',
+  },
+  {
+    id: 'golden-snow',
+    src: './assets/aistudio/FullSizeRender_6cf5cc6b.jpeg',
+    caption: 'Passeggiata sotto ’a neve',
+    alt: '’O cane biondo cammina ncopp’ ’a neve cu ’e fiocche ncopp’ ’o muso',
+    objectPosition: 'object-center',
+  },
+  {
+    id: 'golden-garden',
+    src: './assets/aistudio/IMG_5065_c78322ef.jpeg',
+    caption: 'Felice dinto ’o giardino',
+    alt: '’O cane biondo ride contento mmiez’ ’o verde dinto ’o giardino',
+    objectPosition: 'object-center',
+  },
+];
 
 interface HomePageProps {
   recipeCount: number;
@@ -90,6 +144,7 @@ export function HomePage({
   onImportBackupFile,
 }: HomePageProps) {
   const importInputRef = useRef<HTMLInputElement>(null);
+  const [selectedDog, setSelectedDog] = useState<DogPhoto | null>(null);
 
   return (
     <div className="space-y-8">
@@ -191,6 +246,49 @@ export function HomePage({
         </div>
       </section>
 
+      {/* Dog photos gallery */}
+      <section aria-labelledby="dog-gallery-heading">
+        <div className="mb-4">
+          <p className="text-xs font-semibold tracking-wide text-sage">
+            ’E guardiani d’ ’a casa
+          </p>
+          <h2
+            id="dog-gallery-heading"
+            className="font-display mt-0.5 text-3xl font-medium italic text-ink"
+          >
+            ’E doje gioie mie
+          </h2>
+          <p className="mt-0.5 text-sm text-muted">
+            Schiaccia na fota pe’ ’a guardà cchiù granne!
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3">
+          {DOG_PHOTOS.map((dog) => (
+            <button
+              key={dog.id}
+              type="button"
+              onClick={() => setSelectedDog(dog)}
+              className="group cursor-pointer overflow-hidden rounded-xl border border-line bg-paper text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-sage/40"
+            >
+              <div className="aspect-[4/5] w-full overflow-hidden bg-linen">
+                <img
+                  src={dog.src}
+                  alt={dog.alt}
+                  loading="lazy"
+                  className={`h-full w-full object-cover ${dog.objectPosition ?? 'object-center'} transition-transform duration-300 group-hover:scale-105`}
+                />
+              </div>
+              <div className="px-3.5 py-2.5">
+                <p className="font-display text-base font-medium italic leading-snug text-ink sm:text-lg">
+                  {dog.caption}
+                </p>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
       {/* Backup & permanent cloud save */}
       <section className="flex flex-col justify-between gap-4 rounded-xl border border-line bg-paper p-5 sm:flex-row sm:items-center md:p-6">
         <div>
@@ -256,6 +354,24 @@ export function HomePage({
           />
         </div>
       </section>
+
+      <Modal
+        open={selectedDog !== null}
+        onClose={() => setSelectedDog(null)}
+        eyebrow="’E guardiani d’ ’a casa"
+        title={selectedDog?.caption}
+        maxWidth="2xl"
+      >
+        {selectedDog && (
+          <div className="overflow-hidden rounded-xl border border-line bg-linen">
+            <img
+              src={selectedDog.src}
+              alt={selectedDog.alt}
+              className="max-h-[70vh] w-full object-contain"
+            />
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

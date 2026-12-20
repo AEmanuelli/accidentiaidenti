@@ -1,4 +1,4 @@
-# Security Specification — ’O munno suo
+# Security Specification — Accidenti ai denti
 
 ## 1. Data Invariants
 1. Every document lives under `/users/{userId}/...` and belongs strictly to `userId`.

@@ -11,6 +11,7 @@ import {
   Upload,
   User as UserIcon,
 } from 'lucide-react';
+import { parseRawCVText } from '../lib/cvParser';
 import { LIMITS } from '../lib/firebaseConstants';
 import { extractTextFromPDF } from '../lib/pdfExtract';
 import { compressImage, safeImgSrc } from '../lib/storage';
@@ -145,95 +146,8 @@ function formatNeapolitanCVText(cv: CVData): string {
     'CHE SACCIO FÀ BUONO',
     cv.cvSkills?.trim() || 'Manco ancora scritto',
     '',
-    '— Scritto a Napule cu ’o core · ’O munno suo',
+    '— Scritto a Napule cu ’o core · Accidenti ai denti',
   ].join('\n');
-}
-
-/**
- * Lightweight client-side extractor for pasted or uploaded CV text (including PDFs).
- * Detects common Italian, French, English, and Neapolitan section headers.
- */
-function parseRawCVText(rawText: string): CVData {
-  const lines = rawText.split(/\r?\n/).map((l) => l.trim());
-  type TextField = Exclude<keyof CVData, 'cvPhoto'>;
-  const sections: Record<TextField, string[]> = {
-    cvName: [],
-    cvTitle: [],
-    cvContact: [],
-    cvProfile: [],
-    cvExperience: [],
-    cvEducation: [],
-    cvSkills: [],
-  };
-
-  let currentSection: TextField = 'cvProfile';
-  let headerLinesCount = 0;
-
-  for (const line of lines) {
-    if (!line) continue;
-    const lower = line.toLowerCase();
-
-    if (
-      /^(esperienz[ae]|exp[ée]riences?|lavoro|fatiche|carri[èe]re|parcours|work experience|employment)\b/.test(
-        lower
-      )
-    ) {
-      currentSection = 'cvExperience';
-      continue;
-    }
-    if (
-      /^(formazion[ei]|istruzione|scole|education|diplom[ie]|studies|[ée]tudes|corsi)\b/.test(
-        lower
-      )
-    ) {
-      currentSection = 'cvEducation';
-      continue;
-    }
-    if (
-      /^(competenze|comp[ée]tences|skills|lingue|langues|languages|capacit[àa]|che saje f[àa]|che saccio f[àa]|atouts)\b/.test(
-        lower
-      )
-    ) {
-      currentSection = 'cvSkills';
-      continue;
-    }
-    if (
-      /^(profilo|profil|chi s[ìi]|chi s[òo]|summary|about|obiettiv[io]|pr[ée]sentation)\b/.test(lower)
-    ) {
-      currentSection = 'cvProfile';
-      continue;
-    }
-    if (
-      headerLinesCount < 3 &&
-      (/@|\+?\d[\d\s.-]{6,}/.test(line) || /^(tel|email|mail|contatt|contact)\b/i.test(lower))
-    ) {
-      sections.cvContact.push(line);
-      headerLinesCount += 1;
-      continue;
-    }
-    if (headerLinesCount === 0 && line.length <= 60) {
-      sections.cvName.push(line);
-      headerLinesCount += 1;
-      continue;
-    }
-    if (headerLinesCount === 1 && line.length <= 80 && !sections.cvTitle.length) {
-      sections.cvTitle.push(line);
-      headerLinesCount += 1;
-      continue;
-    }
-
-    sections[currentSection].push(line);
-  }
-
-  return {
-    cvName: sections.cvName.join(' '),
-    cvTitle: sections.cvTitle.join(' '),
-    cvContact: sections.cvContact.join(' · '),
-    cvProfile: sections.cvProfile.join('\n'),
-    cvExperience: sections.cvExperience.join('\n'),
-    cvEducation: sections.cvEducation.join('\n'),
-    cvSkills: sections.cvSkills.join('\n'),
-  };
 }
 
 function appendUniqueLines(existing: string | undefined, incoming: string | undefined): string {
@@ -925,7 +839,7 @@ export function CVPage({
             <CVSection title="CHE SACCIO FÀ BUONO" value={cv.cvSkills} />
 
             <footer className="mt-auto border-t border-line/70 pt-3 text-[11px] italic text-muted">
-              Scritto a Napule cu ’o core · ’O munno suo
+              Scritto a Napule cu ’o core · Accidenti ai denti
             </footer>
           </div>
         </div>

@@ -508,7 +508,7 @@ export default function App() {
     const a = document.createElement('a');
     const day = new Date().toISOString().slice(0, 10);
     a.href = url;
-    a.download = `o-munno-suo-salvataggio-${day}.json`;
+    a.download = `accidenti-ai-denti-salvataggio-${day}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -632,7 +632,7 @@ export default function App() {
           <div className="flex items-center gap-2 lg:block">
             <Flower2 className="h-6 w-6 text-rose lg:h-7 lg:w-7" aria-hidden="true" />
             <h1 className="font-display text-2xl font-medium italic leading-tight text-ink lg:mt-1.5 lg:text-3xl">
-              ’O munno suo
+              Accidenti ai denti
             </h1>
             <p className="hidden text-[11px] tracking-[0.16em] text-muted lg:mt-0.5 lg:block">
               Nu giardino tutto suo

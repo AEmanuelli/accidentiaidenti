@@ -1,4 +1,4 @@
-# ’O munno suo
+# Accidenti ai denti
 
 N’applicazzione personale in dialetto napulitano, leggera, privata e pronta pe’ essere misa gratis ncoppa a **GitHub Pages**.
 

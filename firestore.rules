@@ -1,0 +1,235 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net — default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // === Global Hardened Primitives ===
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidNumber(val) {
+      return val is number;
+    }
+
+    function hasValidOwnerAndTimestamps(data, userId) {
+      return data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isCreateTimestampsValid(data) {
+      return data.createdAt == request.time && data.updatedAt == request.time;
+    }
+
+    function isUpdateImmutable() {
+      return incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+    }
+
+    // === Entity Validation Blueprints ===
+    function isValidRecipe(data, userId) {
+      return hasValidOwnerAndTimestamps(data, userId)
+        && isValidNumber(data.id)
+        && isValidStr(data.name, 160)
+        && data.name.size() >= 1
+        && isValidStr(data.category, 60)
+        && isValidNumber(data.servings)
+        && data.servings >= 1 && data.servings <= 500
+        && isValidStr(data.ingredients, 10000)
+        && isValidStr(data.steps, 15000)
+        && isValidStr(data.tip, 1000)
+        && isValidStr(data.photo, 500000);
+    }
+
+    function isValidNote(data, userId) {
+      return hasValidOwnerAndTimestamps(data, userId)
+        && isValidNumber(data.id)
+        && isValidStr(data.title, 160)
+        && isValidStr(data.body, 15000)
+        && isValidStr(data.tag, 60)
+        && isValidStr(data.date, 60);
+    }
+
+    function isValidPhoto(data, userId) {
+      return hasValidOwnerAndTimestamps(data, userId)
+        && isValidNumber(data.id)
+        && isValidStr(data.name, 160)
+        && isValidStr(data.data, 750000)
+        && data.data.size() >= 1
+        && isValidStr(data.date, 60);
+    }
+
+    function isValidCVFields(data) {
+      return isValidStr(data.cvName, 160)
+        && isValidStr(data.cvTitle, 200)
+        && isValidStr(data.cvContact, 300)
+        && isValidStr(data.cvProfile, 5000)
+        && isValidStr(data.cvExperience, 15000)
+        && isValidStr(data.cvEducation, 10000)
+        && isValidStr(data.cvSkills, 5000)
+        && isValidStr(data.cvPhoto, 400000);
+    }
+
+    function isValidCVDocument(data, userId) {
+      return hasValidOwnerAndTimestamps(data, userId) && isValidCVFields(data);
+    }
+
+    function isValidCVVersion(data, userId) {
+      return hasValidOwnerAndTimestamps(data, userId)
+        && isValidNumber(data.id)
+        && isValidStr(data.label, 160)
+        && data.label.size() >= 1
+        && data.kind is string
+        && (data.kind == 'vecchio' || data.kind == 'nuovo')
+        && isValidStr(data.rawText, 30000)
+        && isValidStr(data.savedAt, 60)
+        && isValidCVFields(data);
+    }
+
+    function isValidUserMeta(data, userId) {
+      return hasValidOwnerAndTimestamps(data, userId)
+        && data.recipesExampleSeededV1 is bool
+        && isValidStr(data.lastBackup, 60);
+    }
+
+    // === User-Scoped Collections ===
+    match /users/{userId}/recipes/{recipeId} {
+      allow get: if isOwner(userId) && isValidId(recipeId);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(recipeId)
+        && isValidRecipe(incoming(), userId)
+        && isCreateTimestampsValid(incoming())
+        && incoming().keys().hasAll(['ownerId', 'id', 'name', 'category', 'servings', 'ingredients', 'steps', 'tip', 'photo', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'id', 'name', 'category', 'servings', 'ingredients', 'steps', 'tip', 'photo', 'createdAt', 'updatedAt']);
+      allow update: if isOwner(userId)
+        && isValidId(recipeId)
+        && isValidRecipe(incoming(), userId)
+        && isUpdateImmutable()
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'servings', 'ingredients', 'steps', 'tip', 'photo', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(recipeId);
+    }
+
+    match /users/{userId}/notes/{noteId} {
+      allow get: if isOwner(userId) && isValidId(noteId);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(noteId)
+        && isValidNote(incoming(), userId)
+        && isCreateTimestampsValid(incoming())
+        && incoming().keys().hasAll(['ownerId', 'id', 'title', 'body', 'tag', 'date', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'id', 'title', 'body', 'tag', 'date', 'createdAt', 'updatedAt']);
+      allow update: if isOwner(userId)
+        && isValidId(noteId)
+        && isValidNote(incoming(), userId)
+        && isUpdateImmutable()
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'tag', 'date', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(noteId);
+    }
+
+    match /users/{userId}/photos/{photoId} {
+      allow get: if isOwner(userId) && isValidId(photoId);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(photoId)
+        && isValidPhoto(incoming(), userId)
+        && isCreateTimestampsValid(incoming())
+        && incoming().keys().hasAll(['ownerId', 'id', 'name', 'data', 'date', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'id', 'name', 'data', 'date', 'createdAt', 'updatedAt']);
+      allow update: if isOwner(userId)
+        && isValidId(photoId)
+        && isValidPhoto(incoming(), userId)
+        && isUpdateImmutable()
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'data', 'date', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(photoId);
+    }
+
+    match /users/{userId}/cv/{docId} {
+      allow get: if isOwner(userId) && isValidId(docId);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(docId)
+        && isValidCVDocument(incoming(), userId)
+        && isCreateTimestampsValid(incoming())
+        && incoming().keys().hasAll(['ownerId', 'cvName', 'cvTitle', 'cvContact', 'cvProfile', 'cvExperience', 'cvEducation', 'cvSkills', 'cvPhoto', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'cvName', 'cvTitle', 'cvContact', 'cvProfile', 'cvExperience', 'cvEducation', 'cvSkills', 'cvPhoto', 'createdAt', 'updatedAt']);
+      allow update: if isOwner(userId)
+        && isValidId(docId)
+        && isValidCVDocument(incoming(), userId)
+        && isUpdateImmutable()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['cvName', 'cvTitle', 'cvContact', 'cvProfile', 'cvExperience', 'cvEducation', 'cvSkills', 'cvPhoto', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(docId);
+    }
+
+    match /users/{userId}/cvVersions/{versionId} {
+      allow get: if isOwner(userId) && isValidId(versionId);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(versionId)
+        && isValidCVVersion(incoming(), userId)
+        && isCreateTimestampsValid(incoming())
+        && incoming().keys().hasAll(['ownerId', 'id', 'label', 'kind', 'rawText', 'savedAt', 'cvName', 'cvTitle', 'cvContact', 'cvProfile', 'cvExperience', 'cvEducation', 'cvSkills', 'cvPhoto', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'id', 'label', 'kind', 'rawText', 'savedAt', 'cvName', 'cvTitle', 'cvContact', 'cvProfile', 'cvExperience', 'cvEducation', 'cvSkills', 'cvPhoto', 'createdAt', 'updatedAt']);
+      allow update: if isOwner(userId)
+        && isValidId(versionId)
+        && isValidCVVersion(incoming(), userId)
+        && isUpdateImmutable()
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'kind', 'rawText', 'savedAt', 'cvName', 'cvTitle', 'cvContact', 'cvProfile', 'cvExperience', 'cvEducation', 'cvSkills', 'cvPhoto', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(versionId);
+    }
+
+    match /users/{userId}/meta/{docId} {
+      allow get: if isOwner(userId) && isValidId(docId);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(docId)
+        && isValidUserMeta(incoming(), userId)
+        && isCreateTimestampsValid(incoming())
+        && incoming().keys().hasAll(['ownerId', 'recipesExampleSeededV1', 'lastBackup', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'recipesExampleSeededV1', 'lastBackup', 'createdAt', 'updatedAt']);
+      allow update: if isOwner(userId)
+        && isValidId(docId)
+        && isValidUserMeta(incoming(), userId)
+        && isUpdateImmutable()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['recipesExampleSeededV1', 'lastBackup', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(docId);
+    }
+  }
+}

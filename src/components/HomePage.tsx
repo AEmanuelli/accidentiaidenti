@@ -1,11 +1,14 @@
 import { useRef } from 'react';
+import type { User } from 'firebase/auth';
 import {
   ArrowUpRight,
   BookOpen,
   Briefcase,
   ChefHat,
+  Cloud,
   Download,
   Image as ImageIcon,
+  LogIn,
   Palette,
   Sparkles,
   Upload,
@@ -19,6 +22,10 @@ interface HomePageProps {
   photoCount: number;
   usingIndexedDB: boolean;
   lastBackup: string | null;
+  user: User | null;
+  cloudSynced: boolean;
+  cloudBusy: boolean;
+  onSignIn: () => void;
   onNavigate: (page: PageId) => void;
   onExportBackup: () => void;
   onImportBackupFile: (file: File) => void;
@@ -74,6 +81,10 @@ export function HomePage({
   photoCount,
   usingIndexedDB,
   lastBackup,
+  user,
+  cloudSynced,
+  cloudBusy,
+  onSignIn,
   onNavigate,
   onExportBackup,
   onImportBackupFile,
@@ -89,7 +100,7 @@ export function HomePage({
             Uè, benvenuta dinto ’o giardino tuo!
           </p>
           <h2 className="text-balance font-display mt-2 text-4xl font-medium italic leading-[1.08] text-ink md:text-5xl">
-            Nu spazio tutto pe’ tte, bella mia.
+            Nu spazio tutto pe’ tte, bella Mamma mia.
           </h2>
           <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[#5c5f54]">
             Pe’ conservà ’e ricette d’ ’a nonna, raccogliere ’e penziere, mett’ insieme ’e ricorde e fà crescere ’e prugette tuoje — tutto privato, zitto zitto ncopp’ a stu telefono.
@@ -180,21 +191,42 @@ export function HomePage({
         </div>
       </section>
 
-      {/* Backup & restore */}
+      {/* Backup & permanent cloud save */}
       <section className="flex flex-col justify-between gap-4 rounded-xl border border-line bg-paper p-5 sm:flex-row sm:items-center md:p-6">
         <div>
           <h3 className="font-display text-2xl font-medium italic text-ink">
-            Salva ’e ccose mie
+            Salva ’e ccose mie pe’ sempe
           </h3>
           <p className="mt-1 text-sm text-muted">
-            {usingIndexedDB ? 'Stipato locale IndexedDB' : 'Stipato dinto ’o browser'}
-            {' · '}
-            {lastBackup
-              ? `Urtemo salvataggio fatto ’o ${lastBackup}.`
-              : 'Sta robba resta sulamente ncopp’ a stu telefono. Arricuordate ’e salvà ogni tanto, ja’!'}
+            {user && cloudSynced ? (
+              <span className="inline-flex items-center gap-1.5 font-medium text-sage-dark">
+                <Cloud className="h-4 w-4" />
+                {cloudBusy
+                  ? 'Salvanno ncopp’ ’o cloud…'
+                  : 'Salvato pe’ sempe ncopp’ ’o cloud (pure si cagne telefono!).'}
+              </span>
+            ) : (
+              <>
+                {usingIndexedDB ? 'Stipato locale IndexedDB' : 'Stipato dinto ’o browser'}
+                {' · '}
+                {lastBackup
+                  ? `Urtemo salvataggio fatto ’o ${lastBackup}.`
+                  : 'Trase cu Google pe’ salvà tutto pe’ sempe ncopp’ ’o cloud, Mamma!'}
+              </>
+            )}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {!user && (
+            <button
+              type="button"
+              onClick={onSignIn}
+              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-sage px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-sage-dark"
+            >
+              <LogIn className="h-4 w-4" />
+              Trase cu Google
+            </button>
+          )}
           <button
             type="button"
             onClick={onExportBackup}

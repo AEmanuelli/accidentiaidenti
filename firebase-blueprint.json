@@ -1,0 +1,377 @@
+{
+  "entities": {
+    "Recipe": {
+      "title": "Recipe",
+      "description": "A personal cooking recipe owned by a single user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "number",
+          "description": "Numeric identifier of the recipe."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "servings": {
+          "type": "number",
+          "description": "Base number of servings (1 to 500)."
+        },
+        "ingredients": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "steps": {
+          "type": "string",
+          "maxLength": 15000
+        },
+        "tip": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "photo": {
+          "type": "string",
+          "maxLength": 500000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "name",
+        "category",
+        "servings",
+        "ingredients",
+        "steps",
+        "tip",
+        "photo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Note": {
+      "title": "Note",
+      "description": "A personal note or idea owned by a single user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 15000
+        },
+        "tag": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "title",
+        "body",
+        "tag",
+        "date",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GalleryPhoto": {
+      "title": "GalleryPhoto",
+      "description": "A compressed personal gallery image stored as its own document.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "data": {
+          "type": "string",
+          "maxLength": 750000
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "name",
+        "data",
+        "date",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CVDocument": {
+      "title": "CVDocument",
+      "description": "The user's active CV fields.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cvName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "cvTitle": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "cvContact": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "cvProfile": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "cvExperience": {
+          "type": "string",
+          "maxLength": 15000
+        },
+        "cvEducation": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "cvSkills": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "cvPhoto": {
+          "type": "string",
+          "maxLength": 400000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "cvName",
+        "cvTitle",
+        "cvContact",
+        "cvProfile",
+        "cvExperience",
+        "cvEducation",
+        "cvSkills",
+        "cvPhoto",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CVVersion": {
+      "title": "CVVersion",
+      "description": "An archived old or new CV snapshot with extracted fields and raw text.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "number"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["vecchio", "nuovo"]
+        },
+        "rawText": {
+          "type": "string",
+          "maxLength": 30000
+        },
+        "savedAt": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "cvName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "cvTitle": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "cvContact": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "cvProfile": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "cvExperience": {
+          "type": "string",
+          "maxLength": 15000
+        },
+        "cvEducation": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "cvSkills": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "cvPhoto": {
+          "type": "string",
+          "maxLength": 400000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "label",
+        "kind",
+        "rawText",
+        "savedAt",
+        "cvName",
+        "cvTitle",
+        "cvContact",
+        "cvProfile",
+        "cvExperience",
+        "cvEducation",
+        "cvSkills",
+        "cvPhoto",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserMeta": {
+      "title": "UserMeta",
+      "description": "Private state flags such as example seeding and last backup date.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipesExampleSeededV1": {
+          "type": "boolean"
+        },
+        "lastBackup": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "recipesExampleSeededV1",
+        "lastBackup",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/recipes/{recipeId}": {
+      "schema": { "$ref": "#/entities/Recipe" },
+      "description": "User-owned cooking recipes."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/Note" },
+      "description": "User-owned personal notes."
+    },
+    "/users/{userId}/photos/{photoId}": {
+      "schema": { "$ref": "#/entities/GalleryPhoto" },
+      "description": "User-owned compressed gallery photos."
+    },
+    "/users/{userId}/cv/{docId}": {
+      "schema": { "$ref": "#/entities/CVDocument" },
+      "description": "User-owned active CV document (docId = current)."
+    },
+    "/users/{userId}/cvVersions/{versionId}": {
+      "schema": { "$ref": "#/entities/CVVersion" },
+      "description": "User-owned archive of old and new CV snapshots."
+    },
+    "/users/{userId}/meta/{docId}": {
+      "schema": { "$ref": "#/entities/UserMeta" },
+      "description": "User-owned metadata flags (docId = state)."
+    }
+  }
+}

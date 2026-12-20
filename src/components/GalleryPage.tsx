@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Download, Palette, Pencil, Trash2, Upload } from 'lucide-react';
+import { LIMITS } from '../lib/firebaseConstants';
 import { compressImage, downloadDataUrl, safeImgSrc, sanitizeFilename } from '../lib/storage';
 import type { GalleryPhoto } from '../types';
 import { ConfirmModal, Modal, TextPromptModal } from './Modal';
@@ -36,7 +37,14 @@ export function GalleryPage({
       const added: GalleryPhoto[] = [];
       for (const f of files) {
         try {
-          const data = await compressImage(f, 1400, 0.82);
+          let data = await compressImage(f, 960, 0.72);
+          if (data.length > LIMITS.GALLERY_PHOTO_MAX) {
+            data = await compressImage(f, 720, 0.6);
+          }
+          if (data.length > LIMITS.GALLERY_PHOTO_MAX) {
+            onToast(`«${f.name}» è troppo pesante pe’ ’o cloud.`);
+            continue;
+          }
           const cleanName = f.name.replace(/\.[^.]+$/, '') || f.name;
           added.push({
             id: Date.now() + Math.floor(Math.random() * 100_000),

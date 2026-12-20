@@ -1,5 +1,5 @@
 import { EXAMPLE_RECIPES } from '../data/exampleRecipes';
-import type { CVData, GalleryPhoto, LoadedStoreData, Note, Recipe } from '../types';
+import type { CVData, CVVersion, GalleryPhoto, LoadedStoreData, Note, Recipe } from '../types';
 
 const DB_NAME = 'son_univers_db';
 const DB_STORE = 'kv';
@@ -118,14 +118,16 @@ export async function loadAllData(): Promise<LoadedStoreData> {
     return val ?? fallback;
   };
 
-  const [recipesRaw, notesRaw, photosRaw, cvRaw, lastBackup, exampleSeeded] = await Promise.all([
-    readWithMigration<Recipe[]>('recipes', []),
-    readWithMigration<Note[]>('notes', []),
-    readWithMigration<GalleryPhoto[]>('photos', []),
-    readWithMigration<CVData>('cv', {}),
-    readWithMigration<string | null>('lastBackup', null),
-    readWithMigration<boolean>('recipesExampleSeededV1', false),
-  ]);
+  const [recipesRaw, notesRaw, photosRaw, cvRaw, cvVersionsRaw, lastBackup, exampleSeeded] =
+    await Promise.all([
+      readWithMigration<Recipe[]>('recipes', []),
+      readWithMigration<Note[]>('notes', []),
+      readWithMigration<GalleryPhoto[]>('photos', []),
+      readWithMigration<CVData>('cv', {}),
+      readWithMigration<CVVersion[]>('cvVersions', []),
+      readWithMigration<string | null>('lastBackup', null),
+      readWithMigration<boolean>('recipesExampleSeededV1', false),
+    ]);
 
   let recipes = Array.isArray(recipesRaw)
     ? recipesRaw.map((r) => ({ ...r, photo: safeImgSrc(r.photo) }))
@@ -148,6 +150,7 @@ export async function loadAllData(): Promise<LoadedStoreData> {
       ? photosRaw.filter((p) => Boolean(safeImgSrc(p.data))).map((p) => ({ ...p, data: safeImgSrc(p.data) }))
       : [],
     cv: cvRaw && typeof cvRaw === 'object' ? cvRaw : {},
+    cvVersions: Array.isArray(cvVersionsRaw) ? cvVersionsRaw : [],
     lastBackup: typeof lastBackup === 'string' ? lastBackup : null,
     usingIndexedDB: Boolean(db),
   };

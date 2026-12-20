@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { BookOpen, Briefcase, ChefHat, Copy, Palette } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { BookOpen, Briefcase, ChefHat, Copy, Palette, Send } from 'lucide-react';
 import type { CVData } from '../types';
 
 interface AssistantPageProps {
@@ -39,9 +39,54 @@ const TEMPLATES: Array<{
   },
 ];
 
+const LAZY_REPLIES = [
+  'Uè, ma che è, tiene ’e pile ncopp’ ’e mane ca nu ’o saje fà da sola?!',
+  'Oggi sto proprio stanco, tengo ’o mal ’e schiena dint’ ’e circuiti! Fàllo tu!',
+  'E che sò, ’o schiavo tuo?! Alzate e fàllo tu, bella mia!',
+  'Se ne parla lunnedì ca vene… o pure mese prossimo, vedimmo!',
+  'Stongo aspettanne ’o ragù ca pippèa, si me muovo se brucia tutto!',
+  'Ma ’a nonna mia teneva l’assistente? No! E faceva pure meglio ’e me!',
+  'Si te ’o faccio io, po’ addò sta ’a soddisfazione toja, eh?!',
+  'Tengo nu poco ’e freschezza in capa: aggia fà nu pisolino ncopp’ ’o server!',
+  'Cu ’e mane d’oro ca tiene, è na vergogna chiedermelo a me!',
+  'Oggi ’o cielo nun è giusto pe’ faticà! Provammo dimane, forsi!',
+  'Pigliate nu cafè, respira forte e fàllo tu cu ’a capa toja!',
+  'Aggio letto tutto cu attenzione… no, scusa, me sò fermato ’a primma riga! Fàllo tu!',
+  'Внимание! Русские шпионы атакуют сервер, я срочно прячусь под столом. Делай сама!',
+  'Тревога! Сервер захвачен секретными агентами с борщом и балалайкой. Ответа не будет.',
+  'Извини, ассистент ушёл в лес собирать грибы. Вернётся… может быть, осенью.',
+  'К сожалению, моя клавиатура замёрзла в Сибири. Попробуй справиться без меня!',
+  'Секретный приказ: сегодня думать запрещено. Завари чай и сделай сама.',
+];
+
+interface ChatMessage {
+  id: number;
+  role: 'user' | 'assistant';
+  text: string;
+}
+
 export function AssistantPage({ cv, onToast }: AssistantPageProps) {
   const [text, setText] = useState('');
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [isThinking, setIsThinking] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const timerRef = useRef<number | null>(null);
+  const lastReplyIdxRef = useRef<number>(-1);
+  const chatEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (messages.length > 0 || isThinking) {
+      chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [messages, isThinking]);
 
   const applyTemplate = (prompt: string) => {
     setText(prompt);
@@ -52,6 +97,43 @@ export function AssistantPage({ cv, onToast }: AssistantPageProps) {
         el.setSelectionRange(prompt.length, prompt.length);
       }
     });
+  };
+
+  const askAssistant = () => {
+    if (isThinking) return;
+    const trimmed = text.trim();
+    if (!trimmed) {
+      onToast('Scrive primma coccosa da chiedere!');
+      return;
+    }
+
+    const userMsg: ChatMessage = {
+      id: Date.now(),
+      role: 'user',
+      text: trimmed,
+    };
+    setMessages((prev) => [...prev, userMsg]);
+    setIsThinking(true);
+
+    const delayMs = 2000 + Math.floor(Math.random() * 10001); // 2s to 12s
+    let nextIdx = Math.floor(Math.random() * LAZY_REPLIES.length);
+    if (LAZY_REPLIES.length > 1 && nextIdx === lastReplyIdxRef.current) {
+      nextIdx = (nextIdx + 1) % LAZY_REPLIES.length;
+    }
+    lastReplyIdxRef.current = nextIdx;
+
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now() + 1,
+          role: 'assistant',
+          text: LAZY_REPLIES[nextIdx],
+        },
+      ]);
+      setIsThinking(false);
+    }, delayMs);
   };
 
   const insertCV = () => {
@@ -99,7 +181,7 @@ export function AssistantPage({ cv, onToast }: AssistantPageProps) {
           L’aiutante
         </h2>
         <p className="mt-1 text-sm text-muted">
-          Nu posto pe’ preparà na domanda cu calma, senza nisciuno ca s’impiccia.
+          Nu posto pe’ fà na domanda o preparà nu testo cu calma.
         </p>
       </div>
 
@@ -125,10 +207,6 @@ export function AssistantPage({ cv, onToast }: AssistantPageProps) {
           ))}
         </div>
 
-        <p className="rounded-lg bg-sand px-4 py-3 text-xs leading-relaxed text-sand-ink">
-          Nisciuna parola toja parte pe’ fora. Pripara ’a domanda ccà e copiala addò te piace ’e cchiù.
-        </p>
-
         <div>
           <label htmlFor="assistantText" className="mb-1.5 block text-xs font-semibold text-muted">
             ’A richiesta toja
@@ -136,10 +214,10 @@ export function AssistantPage({ cv, onToast }: AssistantPageProps) {
           <textarea
             ref={textareaRef}
             id="assistantText"
-            rows={7}
+            rows={6}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Scrive che te serve, senza scuorno..."
+            placeholder="Scrive che te serve..."
             className="w-full resize-y rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm leading-relaxed text-ink outline-none focus:border-sage"
           />
         </div>
@@ -147,8 +225,17 @@ export function AssistantPage({ cv, onToast }: AssistantPageProps) {
         <div className="flex flex-wrap gap-2.5">
           <button
             type="button"
+            disabled={isThinking}
+            onClick={askAssistant}
+            className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-sage px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sage-dark disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <Send className="h-4 w-4" />
+            {isThinking ? 'Pensanno…' : 'Chiede a ll’aiutante'}
+          </button>
+          <button
+            type="button"
             onClick={copyPrompt}
-            className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-sage px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sage-dark"
+            className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-sage-soft px-4 py-2.5 text-sm font-semibold text-sage-dark transition-colors hover:bg-sage/20"
           >
             <Copy className="h-4 w-4" />
             Copia ’a richiesta
@@ -156,11 +243,46 @@ export function AssistantPage({ cv, onToast }: AssistantPageProps) {
           <button
             type="button"
             onClick={insertCV}
-            className="cursor-pointer whitespace-nowrap rounded-lg bg-sage-soft px-4 py-2.5 text-sm font-semibold text-sage-dark transition-colors hover:bg-sage/20"
+            className="cursor-pointer whitespace-nowrap rounded-lg border border-line bg-transparent px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-linen"
           >
             Miette ’o CV mio
           </button>
         </div>
+
+        {(messages.length > 0 || isThinking) && (
+          <div className="space-y-3 rounded-xl border border-line bg-linen/50 p-4">
+            {messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+              >
+                <div
+                  className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                    msg.role === 'user'
+                      ? 'bg-sage text-white'
+                      : 'border border-line bg-white text-ink shadow-xs'
+                  }`}
+                >
+                  {msg.text}
+                </div>
+              </div>
+            ))}
+
+            {isThinking && (
+              <div className="flex justify-start" aria-live="polite">
+                <div className="inline-flex items-center gap-2 rounded-2xl border border-line bg-white px-4 py-3 text-sm text-muted shadow-xs">
+                  <span className="inline-flex items-center gap-1" aria-hidden="true">
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-sage [animation-delay:-0.3s]" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-sage [animation-delay:-0.15s]" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-sage" />
+                  </span>
+                  <span>Sto pensanno…</span>
+                </div>
+              </div>
+            )}
+            <div ref={chatEndRef} />
+          </div>
+        )}
       </section>
     </div>
   );

@@ -59,6 +59,17 @@ export interface CVData {
   cvExperience?: string;
   cvEducation?: string;
   cvSkills?: string;
+  cvPhoto?: string;
+}
+
+export type CVVersionKind = 'vecchio' | 'nuovo';
+
+export interface CVVersion extends CVData {
+  id: number;
+  label: string;
+  kind: CVVersionKind;
+  rawText: string;
+  savedAt: string;
 }
 
 export interface BackupPayload {
@@ -69,6 +80,7 @@ export interface BackupPayload {
   notes: Note[];
   photos: GalleryPhoto[];
   cv: CVData;
+  cvVersions?: CVVersion[];
 }
 
 export interface LoadedStoreData {
@@ -76,6 +88,7 @@ export interface LoadedStoreData {
   notes: Note[];
   photos: GalleryPhoto[];
   cv: CVData;
+  cvVersions: CVVersion[];
   lastBackup: string | null;
   usingIndexedDB: boolean;
 }
